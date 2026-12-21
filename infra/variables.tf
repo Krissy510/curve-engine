@@ -29,3 +29,15 @@ variable "github_repo" {
   default     = "Krissy510/curve-engine"
   description = "owner/name. Only this repo can use the deploy service account."
 }
+
+variable "github_repo_id" {
+  type        = string
+  default     = "1505221194"
+  description = "Numeric id of the repo. From: gh api repos/OWNER/NAME --jq .id"
+}
+
+variable "github_owner_id" {
+  type        = string
+  default     = "56779304"
+  description = "Numeric id of the repo owner. From: gh api repos/OWNER/NAME --jq .owner.id"
+}
