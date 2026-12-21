@@ -228,8 +228,8 @@ function WhoGains({
             </span>
           </p>
           <p className="note">
-            Annuity: today's value of $1 paid each year of the swap (the yearly discount factors, added up).
-            The value comes from unrounded numbers.
+            Annuity: today's value of {currencySymbol(currency)}1 paid each year of the swap (the yearly
+            discount factors, added up). The value comes from unrounded numbers.
           </p>
         </>
       )}
