@@ -9,6 +9,6 @@
 
 **Choice:** always fill. Log-linear is the default, linear is the other choice. `FilledYears` says which years were guessed.
 
-**Why:** refusing gaps would make the engine useless on real quote sets. Log-linear never gives a negative factor and matches a constant forward rate between quotes. Linear stays available for comparison. The method is a `switch` with two cases. The factor after a gap has no closed form, so the engine finds it by bisection. A class per method waits until a third method needs more than the two ends of the gap.
+**Why:** refusing gaps would make the engine useless on real quote sets. Log-linear never gives a negative factor and matches a constant forward rate between quotes. Linear stays available for comparison. The method is a `switch` with two cases. The factor after a gap has no closed form, so the engine finds it by bisection (guess, check, halve the range). A class per method waits until a third method needs more than the two ends of the gap.
 
 See [gap filling maths](../curve-maths/gap-filling.md).
