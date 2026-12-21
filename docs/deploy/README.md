@@ -85,7 +85,17 @@ To remove the service and its public access only:
 terraform -chdir=infra destroy "-target=google_cloud_run_v2_service.app"
 ```
 
-The registry (and its images), the service accounts and the budget stay. To recreate the service, run `terraform -chdir=infra apply`. Do not destroy the whole module: Google keeps a deleted Workload Identity pool for 30 days, so recreating it with the same name fails.
+The registry (and its images), the service accounts and the budget stay. To recreate the service, pick an image that still exists, then apply. Terraform uses the `image` variable when it creates the service, and the registry cleanup deletes old images (the `:first` image from the first apply is usually gone by now).
+
+```powershell
+gcloud artifacts docker images list europe-west2-docker.pkg.dev/curve-engine/curve-engine --include-tags
+```
+
+```powershell
+terraform -chdir=infra apply -var "image=europe-west2-docker.pkg.dev/curve-engine/curve-engine/curve-engine:TAG"
+```
+
+If you set `image` in `infra/terraform.tfvars`, update it there instead. Do not destroy the whole module: Google keeps a deleted Workload Identity pool for 30 days, so recreating it with the same name fails.
 
 ## What is checked and what is not
 

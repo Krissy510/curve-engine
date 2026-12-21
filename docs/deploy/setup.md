@@ -7,7 +7,7 @@ Do this once for each Google Cloud project and each GitHub repo. It is not once 
 | Your situation | Need it? |
 |---|---|
 | The service is already running and the repo variables are set (this project today) | No. Use [How to deploy](README.md). |
-| A new Google Cloud project, a fork, or a new repo | Yes, all three steps below, in order. |
+| A new Google Cloud project, a fork, or a new repo | Yes. First change the names in [Using a different project or fork](#using-a-different-project-or-fork), then do all three steps below, in order. |
 | A new laptop or a fresh clone of a project that is already set up | No. Only [the machine checklist](#on-each-machine) below. |
 
 Each step starts with a check. If the check passes, that step is already done, so skip it.
@@ -18,6 +18,7 @@ Only needed to run Terraform or to deploy by hand. The Deploy workflow on GitHub
 
 - Install `gcloud`, `terraform`, `docker` and `gh`.
 - Sign in: `gcloud auth login`, then `gcloud auth application-default login`.
+- Pick the project: `gcloud config set project curve-engine`.
 - In a fresh clone, run `terraform -chdir=infra init` once.
 
 ## 1. The state bucket
@@ -27,7 +28,6 @@ Already done? This prints the bucket name:
 ```powershell
 gcloud storage buckets describe gs://curve-engine-tfstate --format "value(name)"
 ```
-
 
 Terraform keeps its state in a bucket. Terraform cannot make this bucket itself, so make it once by hand.
 
@@ -109,7 +109,6 @@ Already done? This lists `GCP_WIF_PROVIDER` and `GCP_DEPLOY_SA`:
 gh variable list
 ```
 
-
 After `terraform apply`, give the workflow two repo variables. They are names, not secrets.
 
 ```powershell
@@ -120,6 +119,15 @@ gh variable set GCP_WIF_PROVIDER --body "$(terraform -chdir=infra output -raw wo
 gh variable set GCP_DEPLOY_SA --body "$(terraform -chdir=infra output -raw deploy_service_account)"
 ```
 
-The login rule is in `infra/main.tf`. It needs this repository's numeric ids, the `deploy.yml` workflow, and a manual run on `main`. If you fork the repo or rename the workflow, change the ids (`github_repo_id`, `github_owner_id`) and the rule.
+The login rule is in `infra/main.tf`. It needs this repository's numeric ids, the `deploy.yml` workflow, and a manual run on `main`. If you rename the workflow, change the rule and run `terraform apply`. For a fork, see [Using a different project or fork](#using-a-different-project-or-fork).
 
 Registry cleanup is in `infra/main.tf` too: it keeps the 5 newest images and deletes older ones after 30 days.
+
+## Using a different project or fork
+
+The files and commands here use this project's names. For another project or a fork, change these first. Then run `terraform apply` (step 2), because the login rule and its IAM binding come from them.
+
+- **State bucket:** bucket names are global, so pick your own. Change it in `infra/versions.tf` and in step 1.
+- **Terraform variables** (`infra/variables.tf`, or `terraform.tfvars`): `project_id`, `region`, `github_repo` (`owner/name`), `github_repo_id` and `github_owner_id`. Get the ids with `gh api repos/OWNER/NAME --jq '.id, .owner.id'`.
+- **Image paths:** replace `curve-engine` in the registry path in the commands on these pages.
+- **Deploy workflow:** change `CLOUDSDK_CORE_PROJECT`, `REGION`, `SERVICE` and `IMAGE` in `.github/workflows/deploy.yml`.
