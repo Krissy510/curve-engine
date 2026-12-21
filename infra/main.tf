@@ -148,8 +148,8 @@ resource "google_iam_workload_identity_pool_provider" "github" {
     "attribute.repository" = "assertion.repository"
   }
 
-  # Tokens from any other repository are rejected.
-  attribute_condition = "assertion.repository == \"${var.github_repo}\""
+  # Tokens from any other repository, or from any branch but main, are rejected.
+  attribute_condition = "assertion.repository == \"${var.github_repo}\" && assertion.ref == \"refs/heads/main\""
 
   oidc {
     issuer_uri = "https://token.actions.githubusercontent.com"

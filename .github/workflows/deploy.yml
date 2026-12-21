@@ -1,0 +1,59 @@
+name: Deploy
+
+# Manual only. Run it from the Actions tab, on main.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+  actions: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+env:
+  CLOUDSDK_CORE_PROJECT: curve-engine
+  REGION: europe-west2
+  SERVICE: curve-engine
+  IMAGE: europe-west2-docker.pkg.dev/curve-engine/curve-engine/curve-engine:${{ github.sha }}
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Require green CI for this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          n=$(gh run list -R "$GITHUB_REPOSITORY" --workflow ci.yml --commit "$GITHUB_SHA" --status success --json databaseId --jq length)
+          [ "$n" -gt 0 ] || { echo "CI has not passed for $GITHUB_SHA"; exit 1; }
+
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # Build before sign-in, so no Google credentials file is in the build context.
+      - run: docker build -t "$IMAGE" .
+
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOY_SA }}
+
+      - uses: google-github-actions/setup-gcloud@v3
+
+      - run: gcloud auth configure-docker "$REGION-docker.pkg.dev" --quiet
+      - run: docker push "$IMAGE"
+
+      # Waits for the /api/health startup probe. A failing revision gets no traffic.
+      # Never add --allow-unauthenticated: public access is set in Terraform.
+      - run: gcloud run deploy "$SERVICE" --image "$IMAGE" --region "$REGION" --quiet
+
+      - name: Smoke check
+        run: |
+          url=$(gcloud run services describe "$SERVICE" --region "$REGION" --format 'value(status.url)')
+          curl -fsS --retry 5 --retry-all-errors --max-time 10 "$url/api/health"
