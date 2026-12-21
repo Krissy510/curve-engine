@@ -31,7 +31,7 @@ dotnet run --project src/CurveEngine.Demo
 
 Add `-- --snapshot curve.json` to save each new curve and restore it on the next run.
 
-API:
+API (read-only apart from the stateless what-if call; `GET /api/book` shows four curves, and EUR is faulted on purpose to show the others carry on):
 
 ```powershell
 dotnet run --project src/CurveEngine.Api --urls http://localhost:5000
@@ -49,7 +49,7 @@ Docker (one container serves the page and the API on http://localhost:8080):
 
 ```powershell
 docker build -t curve-engine .
-docker run -p 8080:8080 -e PORT=8080 curve-engine
+docker run -p 8080:8080 curve-engine
 ```
 
 Chart (writes the curve and risk for a sweep of 5-year rates, then draws it):
@@ -59,7 +59,7 @@ dotnet run --project src/CurveEngine.Export -- chart.json
 uv run --with matplotlib python/plot_sweep.py chart.json
 ```
 
-Web checks: `npm run build`, `npm test`, `npm run lint` in `web/`.
+Web checks, run in `web/`: `npm run build`, `npm test`, `npm run lint` and `npm run format:check`. The page must not use inline scripts or `style` attributes, because the Content-Security-Policy is `default-src 'self'`.
 
 ## Single thread against Parallel.For
 
@@ -69,14 +69,14 @@ Risk by quote bumps each quote and rebuilds the curve. Each bump is independent,
 dotnet run -c Release --project src/CurveEngine.Demo -- --bench
 ```
 
-One run, one Mac (Arm64, 8 cores, .NET 10, Release build). Each cell is the middle of 5 round medians, with the range in brackets.
+One run, one Mac (Arm64, 8 cores, .NET 10, Release build), taken from my earlier notes and not rerun at this commit. Each cell is the middle of 5 round medians, with the range in brackets.
 
 | Quotes | Single thread | Parallel | Result |
 |---|---|---|---|
 | 5 | 51 µs (50 to 51) | 43 µs (42 to 55) | Cannot be told apart |
 | 51 | 95 µs (95 to 96) | 46 µs (46 to 56) | Parallel about 2x faster |
 
-**One machine, one program.** This is not a speed claim for other machines.
+**One machine, one program.** This is not a speed claim for other machines. The thread pool is already warm. Parallel stays nearly flat between 5 and 51 quotes, which points to scheduling overhead more than useful work.
 
 ## The order I built it
 
