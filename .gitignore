@@ -485,3 +485,9 @@ $RECYCLE.BIN/
 CLAUDE.local.md
 sweep.png
 .venv/
+
+# Terraform: provider downloads, state and variable files. The lock file stays tracked.
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars

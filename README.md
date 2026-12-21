@@ -54,7 +54,7 @@ flowchart TD
 | Chart | `dotnet run --project src/CurveEngine.Export -- chart.json` then `uv run --with matplotlib python/plot_sweep.py chart.json` | Swap value across a sweep of 5-year rates. |
 | Benchmark | `dotnet run -c Release --project src/CurveEngine.Demo -- --bench` | See below. |
 
-Terraform for running the container on Cloud Run is in `infra/`.
+Terraform for running the container on Cloud Run is in `infra/`. The full steps are in [docs/deploy.md](docs/deploy.md).
 
 The page must not use inline scripts or `style` attributes, because the Content-Security-Policy is `default-src 'self'`.
 
