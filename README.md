@@ -83,4 +83,4 @@ One run, one Mac (Arm64, 8 cores, .NET 10, Release build), taken from my earlier
 
 ## License
 
-[MIT](LICENSE). All quotes are synthetic. Not for real trading.
+[Apache-2.0](LICENSE). Copyright 2026 Kris Raviphas. All quotes are synthetic. Not for real trading.
