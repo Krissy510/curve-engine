@@ -80,3 +80,7 @@ One run, one Mac (Arm64, 8 cores, .NET 10, Release build), taken from my earlier
 - [Limitations](docs/limitations/README.md): what it does not do
 - [Next](docs/next/README.md): what could come next
 - [Curve maths](docs/curve-maths/README.md): the finance, with worked examples
+
+## License
+
+[Apache-2.0](LICENSE). Copyright 2026 Kris Raviphas. All quotes are synthetic. Not for real trading.
