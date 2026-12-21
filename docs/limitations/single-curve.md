@@ -1,7 +1,7 @@
 # Single curve
 
-One curve discounts the payments and also projects the floating side. The floating side is `1 - last factor`, with yearly payments and no spread.
+One curve discounts the payments and also sets the floating side. The floating side is `1 - last factor`, with yearly payments and no spread.
 
-Real markets use separate discount and projection curves. One curve keeps the maths small enough to check by hand. Swap values here will not match a desk's numbers.
+For swaps on an overnight rate (SOFR, SONIA, TONA, EUR overnight), one curve is a common and reasonable setup. It is not enough for term-rate products, or where the discount curve differs from the projection curve. This engine does not model that split.
 
-Two curves are listed in [next](../next/two-curves.md).
+The larger gap to a real desk is conventions: real dates, day counts and payment frequencies. Swap values here will not match a desk's numbers.
