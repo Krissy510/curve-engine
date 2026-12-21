@@ -1,0 +1,69 @@
+name: Deploy
+
+# Manual only. Run it from the Actions tab, on main.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+  actions: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+env:
+  CLOUDSDK_CORE_PROJECT: curve-engine
+  REGION: europe-west2
+  SERVICE: curve-engine
+  IMAGE: europe-west2-docker.pkg.dev/curve-engine/curve-engine/curve-engine:${{ github.sha }}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check the branch and the setup before building
+        env:
+          WIF_PROVIDER: ${{ vars.GCP_WIF_PROVIDER }}
+          DEPLOY_SA: ${{ vars.GCP_DEPLOY_SA }}
+        run: |
+          [ "$GITHUB_REF" = "refs/heads/main" ] || { echo "Run Deploy on main, not on $GITHUB_REF"; exit 1; }
+          [ -n "$WIF_PROVIDER" ] && [ -n "$DEPLOY_SA" ] || { echo "Set the repo variables GCP_WIF_PROVIDER and GCP_DEPLOY_SA first. See the README."; exit 1; }
+
+      - name: Require green CI for this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ok=$(gh run list -R "$GITHUB_REPOSITORY" --workflow ci.yml --commit "$GITHUB_SHA" --status success --json databaseId --jq length)
+          [ "$ok" -gt 0 ] && exit 0
+          running=$(gh run list -R "$GITHUB_REPOSITORY" --workflow ci.yml --commit "$GITHUB_SHA" --status in_progress --json databaseId --jq length)
+          queued=$(gh run list -R "$GITHUB_REPOSITORY" --workflow ci.yml --commit "$GITHUB_SHA" --status queued --json databaseId --jq length)
+          if [ "$((running + queued))" -gt 0 ]; then
+            echo "CI is still running for $GITHUB_SHA. Run Deploy again when it finishes."
+          else
+            echo "CI has not passed for $GITHUB_SHA."
+          fi
+          exit 1
+
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # Build before sign-in, so no Google credentials file is in the build context.
+      - run: docker build -t "$IMAGE" .
+
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOY_SA }}
+
+      - uses: google-github-actions/setup-gcloud@v3
+
+      - run: gcloud auth configure-docker "$REGION-docker.pkg.dev" --quiet
+      - run: docker push "$IMAGE"
+
+      # Waits for the /api/health startup probe. A revision that fails it gets no traffic, and the deploy step fails.
+      # Never add --allow-unauthenticated: public access is set in Terraform.
+      - run: gcloud run deploy "$SERVICE" --image "$IMAGE" --region "$REGION" --quiet
