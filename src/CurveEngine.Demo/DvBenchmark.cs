@@ -98,6 +98,7 @@ public static class DvBenchmark
 
         output.WriteLine();
         output.WriteLine("One machine, one run of this program. Not a speed claim for other machines or more cores.");
+        WiderBenchmark.Run(output, warmUps, repeats, rounds, minimumWarmUp);
     }
 
     /// <summary>Warms up once, then times several rounds so the run-to-run spread can be seen.</summary>

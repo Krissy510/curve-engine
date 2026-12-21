@@ -75,18 +75,27 @@ gh variable set GCP_DEPLOY_SA --body "$(terraform -chdir=infra output -raw deplo
 
 Python has no unit tests. The script's own checks are the test, and CI does not run them.
 
-## Single thread against Parallel.For
+## Benchmarks
 
-Risk by quote bumps each quote and rebuilds the curve. Each bump is independent, so it can run in parallel.
+Risk by quote bumps each quote and rebuilds the curve. Each bump is independent, so it can run in parallel. The same `--bench` run also times the live path.
 
-One run, one Mac (Arm64, 8 cores, .NET 10, Release build), taken from my earlier notes and not rerun at this commit. Each cell is the middle of 5 round medians, with the range in brackets.
+One run, one Windows 11 machine (x64, Intel i7, 28 logical cores, .NET 10.0.16, Release build), 21 Dec 2026. Each cell is the middle of 5 round medians, with the range in brackets. All quotes are synthetic.
 
 | Quotes | Single thread | Parallel | Result |
 |---|---|---|---|
-| 5 | 51 µs (50 to 51) | 43 µs (42 to 55) | Cannot be told apart |
-| 51 | 95 µs (95 to 96) | 46 µs (46 to 56) | Parallel about 2x faster |
+| 5 | 84 µs (84 to 85) | 37 µs (36 to 38) | Parallel about 2.3x faster |
+| 51 | 84 µs (84 to 85) | 32 µs (31 to 36) | Parallel about 2.6x faster |
 
-**One machine, one program.** This is not a speed claim for other machines. Parallel stays nearly flat between 5 and 51 quotes, which points to scheduling overhead more than useful work. More in [benchmark limits](docs/limitations/benchmarks.md).
+| Live path | Result (spread across 9 runs) |
+|---|---|
+| Quote to new snapshot | about 14 to 20 µs (one run at 34 µs) |
+| Snapshot reads, 4 readers, writer busy | about 8 to 10 billion per second (the pointer read only) |
+| What-if curve and value, 5 quotes / 51 quotes | about 6.5 µs / 1.6 µs |
+| Quotes per second one worker sustains | about 30,000 to 70,000 |
+
+**Headroom of about 30 to 70 times** against a synthetic load of 1,000 quotes per second. I chose that load as a round number. It is not measured from a feed, and it is counted as all landing on one worker.
+
+**One machine, indicative, not a live measurement.** This is not a speed claim for other machines. More in [benchmark limits](docs/limitations/benchmarks.md).
 
 ## The order I built it
 
