@@ -1,0 +1,507 @@
+:root {
+  color-scheme: light;
+  --accent: #185fa5;
+  --on-accent: #fff;
+  --danger: #b71c1c;
+  --win: #166a2e;
+  --win-bg: rgba(46, 160, 67, 0.15);
+  --border: rgba(128, 128, 128, 0.4);
+  --danger-bg: rgba(226, 75, 74, 0.15);
+  font-family: system-ui, sans-serif;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --accent: #6aa9e8;
+  --on-accent: #0b1b2b;
+  --danger: #f47067;
+  --win: #56d364;
+}
+body {
+  margin: 0;
+  background: Canvas;
+  color: CanvasText;
+}
+main {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 1.5rem 1.5rem 3rem;
+  line-height: 1.5;
+}
+main > * + * {
+  margin-top: 2rem;
+}
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  /* Line the brand and the icons up with the page content below (main is 1400px wide at most). */
+  padding: 0.6rem max(1.5rem, calc((100% - 1400px) / 2));
+  border-bottom: 1px solid var(--border);
+}
+.brand {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--accent);
+  /* A divider so the name reads as the project, not as a tab. */
+  padding-right: 1.5rem;
+  margin-right: 0.5rem;
+  border-right: 1px solid var(--border);
+}
+.topbar nav {
+  display: flex;
+  gap: 0.25rem;
+  flex: 1;
+}
+.tab {
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  color: inherit;
+  cursor: pointer;
+  padding: 0.4rem 0.75rem;
+}
+.tab[aria-current="page"] {
+  border-bottom-color: var(--accent);
+  font-weight: 600;
+}
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: inherit;
+  cursor: pointer;
+}
+.icon-button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.panel {
+  background: rgba(128, 128, 128, 0.06);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1.25rem 1.5rem;
+}
+.panel h2:first-child {
+  margin-top: 0;
+}
+/* A card title with a small note at the top right. On a narrow screen the note wraps under the title. */
+.panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.25rem 1rem;
+}
+/* The small card inside the card: a bordered chip. It stays on one line and sticks to the right. */
+.panel-head .note {
+  margin: 0 0 0 auto;
+  white-space: nowrap;
+  opacity: 1;
+  padding: 0.2rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: rgba(128, 128, 128, 0.1);
+}
+.stack {
+  display: grid;
+  gap: 1.5rem;
+  align-content: start;
+}
+/* A fieldset used only to lock its inputs, with the browser look removed. */
+.bare {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+/* Who gains today: two rows, the winner tinted green and the loser red. The words carry the meaning too. */
+.sides {
+  display: grid;
+  gap: 0.75rem;
+}
+.side {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border);
+  border-left-width: 6px;
+  border-radius: 8px;
+}
+.side .detail {
+  display: block;
+  font-size: 0.85rem;
+  opacity: 0.8;
+}
+.side .result {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+}
+.side .word {
+  font-weight: 600;
+}
+.side.gain {
+  background: var(--win-bg);
+  border-color: var(--win);
+}
+.side.gain .word {
+  color: var(--win);
+}
+.side.lose {
+  background: var(--danger-bg);
+  border-color: var(--danger);
+}
+.side.lose .word {
+  color: var(--danger);
+}
+.take {
+  margin: 0 0 0.75rem;
+  font-size: 1.1rem;
+}
+.take strong {
+  font-size: 1.4rem;
+}
+.side.lose .value {
+  font-size: 1.3rem;
+  opacity: 0.85;
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  font-size: 0.85rem;
+}
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.75rem;
+  margin: 1rem 0 0;
+}
+.stats dt {
+  font-size: 0.8rem;
+  opacity: 0.75;
+}
+.stats dd {
+  margin: 0.15rem 0 0;
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+.sum {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.15rem 0.6rem;
+  margin: 1rem 0 0;
+  font-variant-numeric: tabular-nums;
+}
+.sum-rule {
+  font-size: 0.85rem;
+}
+.sum .gain {
+  color: var(--win);
+}
+.sum .lose {
+  color: var(--danger);
+}
+.sum strong {
+  white-space: nowrap;
+}
+@media (max-width: 480px) {
+  .sum {
+    flex-direction: column;
+  }
+  .sum-arrow {
+    display: none;
+  }
+}
+tfoot th,
+tfoot td {
+  border-top: 2px solid var(--border);
+  font-weight: 700;
+}
+.tables {
+  display: grid;
+  gap: 1.5rem;
+  align-items: start;
+}
+/* A grid item will not shrink below its widest content unless told to. Without this, a card or table wider than a
+   narrow screen stretches the whole page sideways. The tables scroll inside their own card instead. */
+.top > *,
+.stack > *,
+.tables > * {
+  min-width: 0;
+}
+@media (min-width: 760px) {
+  .tables {
+    grid-template-columns: 26rem minmax(0, 1fr);
+  }
+}
+/* Title and the small print on one line, so the header is short and sits flush with the panels. */
+.page-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+}
+.page-head h1,
+.page-head .note {
+  margin: 0;
+}
+main > .page-head + * {
+  margin-top: 1.25rem;
+}
+/* Sits where the results will appear. */
+.empty {
+  box-sizing: border-box;
+  min-height: 24rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px dashed var(--border);
+  border-radius: 10px;
+  opacity: 0.8;
+  text-align: center;
+  padding: 1rem;
+}
+.scroll {
+  max-height: 24rem;
+  overflow: auto;
+}
+.scroll thead th {
+  position: sticky;
+  top: 0;
+  background: Canvas;
+}
+/* Wide screen: two cards on the left (swap, then swap rates), who gains, the chart and the tables on the right. */
+.top {
+  display: grid;
+  gap: 2rem;
+}
+@media (min-width: 1100px) {
+  .top {
+    grid-template-columns: 26rem minmax(0, 1fr);
+    align-items: start;
+  }
+}
+/* Swap card: one field per row. */
+.panel .grid {
+  grid-template-columns: 1fr;
+}
+.panel > button[type="submit"] {
+  margin-top: 1.25rem;
+}
+/* The * that marks a required rate. */
+.req {
+  color: var(--danger);
+  font-size: 1.5em;
+  line-height: 0;
+}
+/* One box per row, all of them (up to 51). */
+.quotes {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.5rem;
+}
+.quotes label {
+  flex-direction: row;
+  align-items: center;
+}
+.quotes label span {
+  width: 3rem;
+  white-space: nowrap;
+}
+.quotes input {
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+.quotes label.bad {
+  background: var(--danger-bg);
+}
+td.gain {
+  color: var(--win);
+}
+td.lose {
+  color: var(--danger);
+}
+table.compact {
+  width: 100%;
+}
+h1 {
+  font-size: 1.4rem;
+}
+h2 {
+  font-size: 1.05rem;
+  margin: 1.5rem 0 0.5rem;
+}
+.note {
+  font-size: 0.85rem;
+  opacity: 0.75;
+  margin: 0.25rem 0 0.5rem;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 1rem;
+}
+label {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.9rem;
+  gap: 0.25rem;
+}
+input,
+select,
+button {
+  font: inherit;
+  padding: 0.4rem 0.5rem;
+}
+input[aria-invalid="true"] {
+  border: 2px solid var(--danger);
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.9rem;
+}
+th,
+td {
+  text-align: left;
+  padding: 0.15rem 0.5rem;
+  border-bottom: 1px solid var(--border);
+}
+th.num,
+td.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+button[type="submit"] {
+  margin-top: 1rem;
+  background: var(--accent);
+  color: var(--on-accent);
+  border: 0;
+  border-radius: 6px;
+  padding: 0.5rem 1.25rem;
+  cursor: pointer;
+}
+button[type="submit"]:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.value {
+  font-size: 1.8rem;
+  font-weight: 500;
+  margin: 0;
+}
+.banner {
+  background: var(--danger-bg);
+  border-radius: 6px;
+  padding: 0.5rem 0.75rem;
+  margin-top: 1rem;
+}
+.banner p {
+  margin: 0.25rem 0;
+}
+.error-text {
+  color: var(--danger);
+  font-size: 0.85rem;
+}
+figure {
+  margin: 0;
+}
+.grid-line {
+  stroke: var(--border);
+  stroke-width: 0.5;
+}
+.axis {
+  font-size: 12px;
+  fill: currentColor;
+  opacity: 0.7;
+}
+/* The chart shrinks on a phone, so its labels need bigger units to stay readable. After .axis so it wins. */
+@media (max-width: 600px) {
+  .axis {
+    font-size: 20px;
+  }
+  /* The tick labels already carry a % sign, and the title would overlap them on a phone. */
+  .y-title {
+    display: none;
+  }
+  .topbar {
+    gap: 0.75rem;
+    padding-inline: 1rem;
+  }
+  .brand {
+    padding-right: 0.75rem;
+    margin-right: 0;
+  }
+}
+.line {
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+.dot {
+  fill: var(--accent);
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+.chart-dot {
+  transition: r 0.15s ease;
+}
+.guide {
+  stroke: var(--accent);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+  opacity: 0.6;
+}
+.plot {
+  position: relative;
+}
+/* Lets a finger scroll the page up and down, and drag along the chart. */
+.chart svg {
+  display: block;
+  touch-action: pan-y pinch-zoom;
+}
+.tip {
+  position: absolute;
+  display: grid;
+  transform: translate(-50%, calc(-100% - 12px));
+  padding: 0.3rem 0.6rem;
+  border-radius: 6px;
+  background: CanvasText;
+  color: Canvas;
+  font-size: 0.8rem;
+  line-height: 1.35;
+  text-align: center;
+  white-space: nowrap;
+  opacity: 0.92;
+  pointer-events: none;
+}
+.tip.below {
+  transform: translate(-50%, 12px);
+}
+.dot.hollow {
+  fill: Canvas;
+}
