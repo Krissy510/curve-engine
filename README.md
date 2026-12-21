@@ -2,6 +2,8 @@
 
 Interest rate swap quotes go in. A discount curve comes out, and it stays up to date as new quotes arrive.
 
+**[Try the live what-if page](https://curve-engine-bedliw2pea-nw.a.run.app)** (the first load after a pause can be slow).
+
 **What this shows:** a live-updating service with a clear concurrency design, maths checked against hand-worked numbers, honest benchmarking, and AI-written code that I reviewed and corrected.
 
 - **All quotes are synthetic. This is not for real trading.**
@@ -20,18 +22,23 @@ More in [Curve maths](docs/curve-maths/README.md).
 
 ## Tech stack
 
-C# / .NET 10, ASP.NET Core, NUnit, React, TypeScript, Vite, Vitest, Python (matplotlib), Docker, GitHub Actions.
+C# / .NET 10, ASP.NET Core, NUnit, React, TypeScript, Vite, Vitest, Python (matplotlib), Docker, Terraform, GitHub Actions.
 
 ## How it works
 
 One queue, one worker and one immutable snapshot per currency. Readers take the latest snapshot and never block the writer. The what-if API is a separate path. It builds a throwaway curve and never changes the live one.
 
 ```mermaid
-flowchart LR
-    subgraph C["One per currency (USD, EUR, GBP, JPY)"]
-        Q[Quotes] --> QU[Queue] --> W[One worker] --> S[Snapshot] --> R[Readers]
+flowchart TD
+    subgraph L["Live curve, one per currency (USD, EUR, GBP, JPY)"]
+        Q[New quotes] --> QU[Queue] --> W[One worker builds the curve]
+        W -->|bad batch| X[Rejected, last good curve stays]
+        W -->|good batch| F["Save to file (if set)"] --> S[Swap in new snapshot]
+        S --> R[Readers]
     end
-    API[What-if API] -.->|own curve, never touches the live one| V[Value and risk]
+    subgraph I["What-if, never touches the live curve"]
+        T[Quotes you type] --> API[What-if API] --> C[Throwaway curve] --> V[Value and risk]
+    end
 ```
 
 ## Run it
@@ -44,10 +51,22 @@ flowchart LR
 | API | `dotnet run --project src/CurveEngine.Api --urls http://localhost:5000` | `GET /api/book` shows four curves. EUR is faulted on purpose, so you can see the others carry on. |
 | Web page | `cd web`, `npm install`, `npm run dev` | Open http://localhost:5173. Start the API first. |
 | Docker | `docker build -t curve-engine .` then `docker run -p 8080:8080 curve-engine` | Page and API on http://localhost:8080. |
-| Chart | `dotnet run --project src/CurveEngine.Export -- chart.json` then `uv run --with matplotlib python/plot_sweep.py chart.json` | Curve and risk for a sweep of 5-year rates. |
+| Chart | `dotnet run --project src/CurveEngine.Export -- chart.json` then `uv run --with matplotlib python/plot_sweep.py chart.json` | Swap value across a sweep of 5-year rates. |
 | Benchmark | `dotnet run -c Release --project src/CurveEngine.Demo -- --bench` | See below. |
 
-Web checks, run in `web/`: `npm run build`, `npm test`, `npm run lint` and `npm run format:check`. The page must not use inline scripts or `style` attributes, because the Content-Security-Policy is `default-src 'self'`.
+Terraform for running the container on Cloud Run is in `infra/`.
+
+The page must not use inline scripts or `style` attributes, because the Content-Security-Policy is `default-src 'self'`.
+
+## Test it
+
+| Part | Command | What it checks |
+|---|---|---|
+| C# | `dotnet test` | Engine and API tests. |
+| Web | In `web/`: `npm install`, then `npm run build`, `npm test`, `npm run lint`, `npm run format:check` | Build, tests, lint and format. |
+| Python | `dotnet run --project src/CurveEngine.Export -- chart.json` then `uv run --with matplotlib python/plot_sweep.py chart.json` | Checks the engine's JSON file: quotes price back, years 1 to 3 rebuilt in Python, the starting swap value, and the value never falls. Not risk or gap filling. Prints `Checks passed`, or `CHECK FAILED` and exits with 1. |
+
+Python has no unit tests. The script's own checks are the test, and CI does not run them.
 
 ## Single thread against Parallel.For
 
