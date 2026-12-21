@@ -33,7 +33,7 @@ For the 5-year swap and the 5-year quote, the value goes from $0 to +$4,465, so 
 
 The other quotes show zero for this swap. At its market rate only the 5-year quote can change its value.
 
-## Golden example
+## Worked example, checked by a test
 
 Use the curve from the [bootstrapping](bootstrapping.md) worked example: quotes 3%, 3.5% and 4% for years 1 to 3, with factors 0.970874, 0.933352 and 0.888299. The swap is a 3-year payer at 3.9% on $10m.
 
@@ -47,4 +47,4 @@ Use the curve from the [bootstrapping](bootstrapping.md) worked example: quotes 
 
 The 1-year and 2-year quotes each cost a little (-$0.88 and -$1.77), because a higher early factor sum raises the fixed side. The three add up to the parallel DV01 within cross terms.
 
-Tests: `Golden_example_3_year_swap_on_the_bootstrapping_curve` in `SwapRiskTests`. The sum check is `Bucketed_DV01_sums_to_the_parallel_DV01`.
+Tests: `Worked_example_3_year_swap_on_the_bootstrapping_curve` in `SwapRiskTests`. The sum check is `Bucketed_DV01_sums_to_the_parallel_DV01`.

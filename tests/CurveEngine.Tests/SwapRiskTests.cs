@@ -216,9 +216,9 @@ public class SwapRiskTests
         Assert.That(bucketed, Is.EqualTo(ParallelChange(swap, quotes, GapFill.LogLinear)).Within(5));
     }
 
-    // Worked by hand in docs/curve-maths/swap-value-and-dv01.md ("Golden example").
+    // Worked by hand in docs/curve-maths/swap-value-and-dv01.md ("Worked example, checked by a test").
     [Test]
-    public void Golden_example_3_year_swap_on_the_bootstrapping_curve()
+    public void Worked_example_3_year_swap_on_the_bootstrapping_curve()
     {
         SwapQuote[] quotes = [new(1, 0.03), new(2, 0.035), new(3, 0.04)];
         var swap = new Swap(3, 0.039, 10_000_000);
