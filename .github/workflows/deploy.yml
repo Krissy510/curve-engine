@@ -21,16 +21,31 @@ env:
 
 jobs:
   deploy:
-    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
+      - name: Check the branch and the setup before building
+        env:
+          WIF_PROVIDER: ${{ vars.GCP_WIF_PROVIDER }}
+          DEPLOY_SA: ${{ vars.GCP_DEPLOY_SA }}
+        run: |
+          [ "$GITHUB_REF" = "refs/heads/main" ] || { echo "Run Deploy on main, not on $GITHUB_REF"; exit 1; }
+          [ -n "$WIF_PROVIDER" ] && [ -n "$DEPLOY_SA" ] || { echo "Set the repo variables GCP_WIF_PROVIDER and GCP_DEPLOY_SA first. See the README."; exit 1; }
+
       - name: Require green CI for this commit
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          n=$(gh run list -R "$GITHUB_REPOSITORY" --workflow ci.yml --commit "$GITHUB_SHA" --status success --json databaseId --jq length)
-          [ "$n" -gt 0 ] || { echo "CI has not passed for $GITHUB_SHA"; exit 1; }
+          ok=$(gh run list -R "$GITHUB_REPOSITORY" --workflow ci.yml --commit "$GITHUB_SHA" --status success --json databaseId --jq length)
+          [ "$ok" -gt 0 ] && exit 0
+          running=$(gh run list -R "$GITHUB_REPOSITORY" --workflow ci.yml --commit "$GITHUB_SHA" --status in_progress --json databaseId --jq length)
+          queued=$(gh run list -R "$GITHUB_REPOSITORY" --workflow ci.yml --commit "$GITHUB_SHA" --status queued --json databaseId --jq length)
+          if [ "$((running + queued))" -gt 0 ]; then
+            echo "CI is still running for $GITHUB_SHA. Run Deploy again when it finishes."
+          else
+            echo "CI has not passed for $GITHUB_SHA."
+          fi
+          exit 1
 
       - uses: actions/checkout@v7
         with:
@@ -49,11 +64,6 @@ jobs:
       - run: gcloud auth configure-docker "$REGION-docker.pkg.dev" --quiet
       - run: docker push "$IMAGE"
 
-      # Waits for the /api/health startup probe. A failing revision gets no traffic.
+      # Waits for the /api/health startup probe. A revision that fails it gets no traffic, and the deploy step fails.
       # Never add --allow-unauthenticated: public access is set in Terraform.
       - run: gcloud run deploy "$SERVICE" --image "$IMAGE" --region "$REGION" --quiet
-
-      - name: Smoke check
-        run: |
-          url=$(gcloud run services describe "$SERVICE" --region "$REGION" --format 'value(status.url)')
-          curl -fsS --retry 5 --retry-all-errors --max-time 10 "$url/api/health"

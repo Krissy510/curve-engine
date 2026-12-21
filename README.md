@@ -56,14 +56,14 @@ flowchart TD
 
 Terraform for running the container on Cloud Run is in `infra/`.
 
+The page must not use inline scripts or `style` attributes, because the Content-Security-Policy is `default-src 'self'`.
+
 To deploy, open the Actions tab, pick Deploy, and run it on `main`. It only deploys a commit whose CI passed. One-time setup, after `terraform apply`:
 
 ```
 gh variable set GCP_WIF_PROVIDER --body "$(terraform -chdir=infra output -raw workload_identity_provider)"
 gh variable set GCP_DEPLOY_SA --body "$(terraform -chdir=infra output -raw deploy_service_account)"
 ```
-
-The page must not use inline scripts or `style` attributes, because the Content-Security-Policy is `default-src 'self'`.
 
 ## Test it
 
