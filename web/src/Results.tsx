@@ -194,18 +194,45 @@ function WhoGains({
       {par !== null && sum !== null && (
         <>
           <p className="sum">
-            <span className="sum-rule">Pay fixed value = notional × (par - fixed) × annuity</span>
+            <span className="sum-rule">
+              <span className="rule-label">
+                <span className="lead">Pay fixed value =</span>
+                <span className="tail">= Pay fixed value</span>
+              </span>{" "}
+              <span className="term">notional</span> <span className="term">× (par - fixed)</span>{" "}
+              <span className="term">× annuity</span>
+            </span>
             <span className="sum-arrow" aria-hidden="true">
-              →
+              <span className="arrow-desktop">→</span>
+              <svg
+                className="arrow-phone"
+                width="20"
+                height="20"
+                viewBox="0 0 20 20"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M10 3v13M4.5 11L10 16.5 15.5 11" />
+              </svg>
+              <span className="arrow-cap">with today's numbers</span>
             </span>
             <span className="sum-calc">
-              {notional} × ({parShown} - {fixedShown}) × {sum.toFixed(4)} ≈{" "}
-              <strong className={result}>{money(value, currency)}</strong>
+              <span className="term">{notional}</span>{" "}
+              <span className="term">
+                × ({parShown} - {fixedShown})
+              </span>{" "}
+              <span className="term">× {sum.toFixed(4)}</span>{" "}
+              <span className="term total">
+                ≈ <strong className={result}>{money(value, currency)}</strong>
+              </span>
             </span>
           </p>
           <p className="note">
-            Annuity: discount factors for years 1 to {swap.years}, added up. The value comes from unrounded
-            numbers.
+            Annuity: today's value of $1 paid each year of the swap (the yearly discount factors, added up).
+            The value comes from unrounded numbers.
           </p>
         </>
       )}

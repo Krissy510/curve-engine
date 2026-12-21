@@ -228,12 +228,116 @@ main > * + * {
 .sum strong {
   white-space: nowrap;
 }
-@media (max-width: 480px) {
+.sum .term {
+  white-space: nowrap;
+}
+.sum-rule .tail {
+  display: none;
+}
+.arrow-phone,
+.arrow-cap {
+  display: none;
+}
+/* Tablet and down: the rule on one line, an arrow in the middle, the numbers on one line. */
+@media (max-width: 900px) {
   .sum {
     flex-direction: column;
   }
   .sum-arrow {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    align-self: stretch;
+    gap: 0.4rem;
+    margin: 0.6rem 0;
+    color: var(--accent);
+    opacity: 0.8;
+  }
+  .arrow-desktop {
     display: none;
+  }
+  .arrow-phone {
+    display: block;
+  }
+  .arrow-cap {
+    display: block;
+    font-size: 0.75rem;
+  }
+}
+@media (max-width: 480px) {
+  .sum-rule .lead {
+    display: none;
+  }
+  .sum-rule .tail {
+    display: inline;
+  }
+  .sum {
+    flex-direction: column;
+  }
+  /* The arrow points down, from the rule to the numbers. */
+  .sum-arrow {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    align-self: stretch;
+    gap: 0.4rem;
+    margin: 0.6rem 0;
+    color: var(--accent);
+    opacity: 0.8;
+  }
+  .arrow-desktop {
+    display: none;
+  }
+  .arrow-phone {
+    display: block;
+  }
+  .arrow-cap {
+    display: block;
+    font-size: 0.75rem;
+  }
+  /* On a phone the label ends the rule: terms first, then "= Pay fixed value". */
+  .rule-label {
+    order: 1;
+    padding-left: 0.75rem;
+    border-left: 3px solid var(--border);
+    font-weight: 600;
+  }
+  /* One term per line, so the sum reads like a column of working. */
+  .sum-rule {
+    display: grid;
+    gap: 0.1rem;
+  }
+  .sum-rule .term {
+    padding-left: 0.75rem;
+    border-left: 3px solid var(--border);
+  }
+  .sum-calc {
+    display: grid;
+    gap: 0.1rem;
+    padding: 0.5rem 0.75rem;
+    border-left: 3px solid var(--border);
+  }
+  .sum .total {
+    margin-top: 0.25rem;
+    padding-top: 0.25rem;
+    border-top: 1px solid var(--border);
+  }
+  /* The chip drops to the bottom of the card, on the left. The header lets its children join the card's column. */
+  .panel:has(> .panel-head) {
+    display: flex;
+    flex-direction: column;
+  }
+  .panel-head {
+    display: contents;
+  }
+  .panel-head .note {
+    order: 99;
+    align-self: flex-start;
+    margin: 1rem 0 0;
+  }
+  /* Smaller headline, so "Pay fixed" does not shout. */
+  .take strong {
+    font-size: 1.1rem;
   }
 }
 tfoot th,
