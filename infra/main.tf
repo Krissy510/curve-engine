@@ -165,8 +165,14 @@ resource "google_iam_workload_identity_pool_provider" "github" {
     "attribute.repository" = "assertion.repository"
   }
 
-  # Tokens from any other repository, or from any branch but main, are rejected.
-  attribute_condition = "assertion.repository == \"${var.github_repo}\" && assertion.ref == \"refs/heads/main\""
+  # Only the deploy workflow, started by hand on main, in this repository. The numeric ids stay tied to the
+  # account and repo even if they are renamed or deleted and the name is taken by someone else.
+  attribute_condition = join(" && ", [
+    "assertion.repository_id == \"${var.github_repo_id}\"",
+    "assertion.repository_owner_id == \"${var.github_owner_id}\"",
+    "assertion.workflow_ref == \"${var.github_repo}/.github/workflows/deploy.yml@refs/heads/main\"",
+    "assertion.event_name == \"workflow_dispatch\"",
+  ])
 
   oidc {
     issuer_uri = "https://token.actions.githubusercontent.com"
