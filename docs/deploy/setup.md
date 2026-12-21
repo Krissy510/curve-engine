@@ -17,7 +17,8 @@ Each step starts with a check. If the check passes, that step is already done, s
 Only needed to run Terraform or to deploy by hand. The Deploy workflow on GitHub needs none of this.
 
 - Install `gcloud`, `terraform`, `docker` and `gh`.
-- Sign in: `gcloud auth login`, then `gcloud auth application-default login`.
+- Sign in to Google: `gcloud auth login`, then `gcloud auth application-default login`.
+- Sign in to GitHub: `gh auth login`, then check it with `gh auth status`.
 - Pick the project: `gcloud config set project curve-engine`.
 - In a fresh clone, run `terraform -chdir=infra init` once.
 
@@ -109,7 +110,7 @@ Already done? This lists `GCP_WIF_PROVIDER` and `GCP_DEPLOY_SA`:
 gh variable list
 ```
 
-After `terraform apply`, give the workflow two repo variables. They are names, not secrets.
+After `terraform apply`, give the workflow two repo variables. They are names, not secrets. Run the commands from inside the clone, or add `-R OWNER/NAME`. You need admin rights on the repository (a fine-grained token needs "Variables: read and write").
 
 ```powershell
 gh variable set GCP_WIF_PROVIDER --body "$(terraform -chdir=infra output -raw workload_identity_provider)"
