@@ -1,0 +1,88 @@
+# One-time setup
+
+Do these once, in this order. After that, use [How to deploy](README.md).
+
+You need the `gcloud`, `terraform` and `gh` CLIs, signed in, and a Google Cloud project with billing on.
+
+## 1. The state bucket
+
+Terraform keeps its state in a bucket. Terraform cannot make this bucket itself, so make it once by hand.
+
+Terraform enables the other APIs, but it needs Resource Manager and Service Usage on first. A new project does not have them, so enable them once:
+
+```powershell
+gcloud config set project curve-engine
+gcloud services enable cloudresourcemanager.googleapis.com serviceusage.googleapis.com
+gcloud storage buckets create gs://curve-engine-tfstate --location europe-west2 --uniform-bucket-level-access
+gcloud storage buckets update gs://curve-engine-tfstate --versioning
+gcloud auth application-default login
+```
+
+You need the Owner role on the project, and Billing Account Administrator on the billing account (the budget needs it; Owner is not enough).
+
+The state file can hold sensitive values. Never commit state or variable files with real values (`.gitignore` blocks `*.tfstate*` and `*.tfvars`). This setup uses Workload Identity Federation, so it needs no service-account key files. Never create or commit one.
+
+## 2. First apply (two steps)
+
+The service needs a real image to start, and the registry must exist before the image can be pushed. So the first apply has two steps. Run it from the repo root.
+
+```powershell
+$Region = "europe-west2"
+$Repo = "$Region-docker.pkg.dev/curve-engine/curve-engine"
+$Image = "$Repo/curve-engine:first"
+gcloud billing accounts list
+```
+
+`BILLING_ACCOUNT_ID` is from the last command. Put it in `infra/terraform.tfvars` (ignored by git):
+
+```hcl
+billing_account_id = "BILLING_ACCOUNT_ID"
+image              = "europe-west2-docker.pkg.dev/curve-engine/curve-engine/curve-engine:first"
+```
+
+Step 1: the APIs and the registry only.
+
+```powershell
+terraform -chdir=infra init
+terraform -chdir=infra apply "-target=google_project_service.apis" "-target=google_artifact_registry_repository.images"
+```
+
+Step 2: build and push the image (Docker must be running), then apply everything.
+
+```powershell
+gcloud auth configure-docker "$Region-docker.pkg.dev"
+docker build -t $Image .
+docker push $Image
+terraform -chdir=infra plan
+terraform -chdir=infra apply
+```
+
+If step 2 fails with "service account does not exist", run `apply` again. The account was created a moment earlier. A second `plan` right after should say no changes.
+
+`plan` may also show a change to a `scaling` block on the Cloud Run service (`0 -> null`). It does nothing, and it can appear on every plan.
+
+Check the service:
+
+```powershell
+$Url = terraform -chdir=infra output -raw service_url
+curl.exe "$Url/api/health"
+curl.exe -X POST "$Url/api/valuations" -H "Content-Type: application/json" --data-binary "@tests/CurveEngine.Api.Tests/golden/request-success.json"
+```
+
+Then open `$Url` in a browser and press Calculate.
+
+## 3. GitHub setup for the Deploy workflow
+
+After `terraform apply`, give the workflow two repo variables. They are names, not secrets.
+
+```powershell
+gh variable set GCP_WIF_PROVIDER --body "$(terraform -chdir=infra output -raw workload_identity_provider)"
+```
+
+```powershell
+gh variable set GCP_DEPLOY_SA --body "$(terraform -chdir=infra output -raw deploy_service_account)"
+```
+
+The login rule is in `infra/main.tf`. It needs this repository's numeric ids, the `deploy.yml` workflow, and a manual run on `main`. If you fork the repo or rename the workflow, change the ids (`github_repo_id`, `github_owner_id`) and the rule.
+
+Registry cleanup is in `infra/main.tf` too: it keeps the 5 newest images and deletes older ones after 30 days.

@@ -8,7 +8,7 @@ terraform {
     }
   }
 
-  # The bucket is made by hand once. See docs/deploy.md.
+  # The bucket is made by hand once. See docs/deploy/setup.md.
   backend "gcs" {
     bucket = "curve-engine-tfstate"
     prefix = "curve-engine"
