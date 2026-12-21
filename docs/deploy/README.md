@@ -6,7 +6,7 @@ Terraform in [`infra/`](../../infra) builds everything around the image: the ena
 
 You run Terraform by hand. CI never applies it.
 
-First time? Do the [one-time setup](setup.md) first. This page is for every deploy after that.
+This page is for every deploy after the project is set up. A new Google Cloud project, a fork or a new repo needs the [one-time setup](setup.md) first. A new laptop does not.
 
 ## Settings and why
 

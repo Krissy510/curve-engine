@@ -1,10 +1,33 @@
 # One-time setup
 
-Do these once, in this order. After that, use [How to deploy](README.md).
+Do this once for each Google Cloud project and each GitHub repo. It is not once per machine.
 
-You need the `gcloud`, `terraform` and `gh` CLIs, signed in, and a Google Cloud project with billing on.
+## Do you need this page?
+
+| Your situation | Need it? |
+|---|---|
+| The service is already running and the repo variables are set (this project today) | No. Use [How to deploy](README.md). |
+| A new Google Cloud project, a fork, or a new repo | Yes, all three steps below, in order. |
+| A new laptop or a fresh clone of a project that is already set up | No. Only [the machine checklist](#on-each-machine) below. |
+
+Each step starts with a check. If the check passes, that step is already done, so skip it.
+
+## On each machine
+
+Only needed to run Terraform or to deploy by hand. The Deploy workflow on GitHub needs none of this.
+
+- Install `gcloud`, `terraform`, `docker` and `gh`.
+- Sign in: `gcloud auth login`, then `gcloud auth application-default login`.
+- In a fresh clone, run `terraform -chdir=infra init` once.
 
 ## 1. The state bucket
+
+Already done? This prints the bucket name:
+
+```powershell
+gcloud storage buckets describe gs://curve-engine-tfstate --format "value(name)"
+```
+
 
 Terraform keeps its state in a bucket. Terraform cannot make this bucket itself, so make it once by hand.
 
@@ -23,6 +46,13 @@ You need the Owner role on the project, and Billing Account Administrator on the
 The state file can hold sensitive values. Never commit state or variable files with real values (`.gitignore` blocks `*.tfstate*` and `*.tfvars`). This setup uses Workload Identity Federation, so it needs no service-account key files. Never create or commit one.
 
 ## 2. First apply (two steps)
+
+Already done? This prints the service URL:
+
+```powershell
+gcloud run services describe curve-engine --region europe-west2 --format "value(status.url)"
+```
+
 
 The service needs a real image to start, and the registry must exist before the image can be pushed. So the first apply has two steps. Run it from the repo root.
 
@@ -72,6 +102,13 @@ curl.exe -X POST "$Url/api/valuations" -H "Content-Type: application/json" --dat
 Then open `$Url` in a browser and press Calculate.
 
 ## 3. GitHub setup for the Deploy workflow
+
+Already done? This lists `GCP_WIF_PROVIDER` and `GCP_DEPLOY_SA`:
+
+```powershell
+gh variable list
+```
+
 
 After `terraform apply`, give the workflow two repo variables. They are names, not secrets.
 
