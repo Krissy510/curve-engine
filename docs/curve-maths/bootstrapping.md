@@ -22,6 +22,10 @@ Quotes 3%, 3.5% and 4% for years 1 to 3.
 | 2 | (1 - 0.035 × 0.970874) ÷ 1.035 | 0.933352 |
 | 3 | (1 - 0.04 × (0.970874 + 0.933352)) ÷ 1.04 | 0.888299 |
 
+## Why it is cheap
+
+Each year needs only the factors before it, so the system is triangular. No equation solving is needed when every year has a quote.
+
 ## Check
 
-For every quote, `r × (sum of factors up to that year) + last factor` must equal 1. Tests use a tight tolerance. A 4 decimal place check once hid two mistakes that nearly cancelled out.
+For every quote, `r × (sum of factors up to that year) + last factor` must equal 1. Tests use a tight tolerance because a loose one can let two small mistakes cancel out.

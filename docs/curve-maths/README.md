@@ -4,7 +4,9 @@ All quotes are synthetic. Every year counts as one equal step.
 
 A **discount factor** is what $1 paid in a future year is worth today. A **discount curve** is the list of those factors, one per year.
 
-A **quote** is the fair fixed rate for a swap of that length. Pay that rate for N years and the deal is worth exactly zero today. The engine works backwards from the quotes to the factors.
+A **quote** is a par swap rate: the fixed rate that makes a swap of that length worth zero today. The engine works backwards from the quotes to the factors.
+
+**The swap used throughout:** a payer swap (you pay fixed, receive floating) that starts today, with annual fixed payments, annual floating payments and no spread. One curve both discounts the payments and sets the floating side.
 
 | Topic | What it covers |
 |---|---|

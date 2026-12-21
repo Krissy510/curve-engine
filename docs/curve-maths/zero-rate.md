@@ -9,6 +9,8 @@ Annual compounding matches the yearly payments, so at year 1 the zero rate equal
 
 ## Worked example
 
+The factors below are illustrative. They are not from the quote examples in the other files.
+
 | Year | Factor | Zero rate |
 |---|---|---|
 | 1 | 0.96 | 1 / 0.96 - 1 = 4.1667% |
