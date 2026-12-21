@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/CurveEngine/CurveEngine.csproj" />
+    <Project Path="src/CurveEngine.Live/CurveEngine.Live.csproj" />
+    <Project Path="src/CurveEngine.Demo/CurveEngine.Demo.csproj" />
+    <Project Path="src/CurveEngine.Export/CurveEngine.Export.csproj" />
+    <Project Path="src/CurveEngine.Api/CurveEngine.Api.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/CurveEngine.Tests/CurveEngine.Tests.csproj" />
+    <Project Path="tests/CurveEngine.Api.Tests/CurveEngine.Api.Tests.csproj" />
+  </Folder>
+</Solution>

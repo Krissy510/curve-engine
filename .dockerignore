@@ -1,0 +1,15 @@
+.git
+.claude
+.github
+docs
+python
+tests
+**/bin
+**/obj
+**/node_modules
+web/dist
+# Snapshot and chart files the demo and the export tool write
+**/curve.json
+**/curve.json.swap
+**/chart.json
+CLAUDE.local.md
