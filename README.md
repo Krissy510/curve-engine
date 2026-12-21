@@ -2,8 +2,21 @@
 
 Interest rate swap quotes go in. A discount curve comes out, and it stays up to date as new quotes arrive.
 
+**What this shows:** a live-updating service with a clear concurrency design, maths checked against hand-worked numbers, honest benchmarking, and AI-written code that I reviewed and corrected.
+
 - **All quotes are synthetic. This is not for real trading.**
-- **AI wrote the code. I made the design decisions and reviewed the code.** See [AI corrections](docs/ai-corrections/README.md) for where the AI got it wrong.
+- **AI wrote the code. I made the design decisions and reviewed the code.** See [AI corrections](docs/ai-corrections/README.md).
+
+## Terms in one line each
+
+- **Swap:** a deal to exchange a fixed rate for a floating rate.
+- **Quote:** the fixed rate that makes a swap worth zero today (the par swap rate).
+- **Discount curve:** what $1 in each future year is worth today.
+- **Snapshot:** one complete, unchangeable copy of the curve and its quotes.
+- **DV01:** how much a swap's value changes when a quote moves 0.01%.
+- **What-if:** valuing a swap on quotes you type in, without touching the live curve.
+
+More in [Curve maths](docs/curve-maths/README.md).
 
 ## Tech stack
 
@@ -23,51 +36,22 @@ flowchart LR
 
 ## Run it
 
-Console demo (menu to play a script of quotes, send your own, and see the curve):
+**You need:** the .NET 10 SDK. For the web page, Node 22. For the chart, `uv`. For Docker, Docker.
 
-```powershell
-dotnet run --project src/CurveEngine.Demo
-```
-
-Add `-- --snapshot curve.json` to save each new curve and restore it on the next run.
-
-API (read-only apart from the stateless what-if call; `GET /api/book` shows four curves, and EUR is faulted on purpose to show the others carry on):
-
-```powershell
-dotnet run --project src/CurveEngine.Api --urls http://localhost:5000
-```
-
-Web page (start the API first, then open http://localhost:5173):
-
-```powershell
-cd web
-npm install
-npm run dev
-```
-
-Docker (one container serves the page and the API on http://localhost:8080):
-
-```powershell
-docker build -t curve-engine .
-docker run -p 8080:8080 curve-engine
-```
-
-Chart (writes the curve and risk for a sweep of 5-year rates, then draws it):
-
-```powershell
-dotnet run --project src/CurveEngine.Export -- chart.json
-uv run --with matplotlib python/plot_sweep.py chart.json
-```
+| What | Command | Notes |
+|---|---|---|
+| Console demo | `dotnet run --project src/CurveEngine.Demo` | A menu: play a script of quotes, send your own, show the curve. Add `-- --snapshot curve.json` to save and restore. |
+| API | `dotnet run --project src/CurveEngine.Api --urls http://localhost:5000` | `GET /api/book` shows four curves. EUR is faulted on purpose, so you can see the others carry on. |
+| Web page | `cd web`, `npm install`, `npm run dev` | Open http://localhost:5173. Start the API first. |
+| Docker | `docker build -t curve-engine .` then `docker run -p 8080:8080 curve-engine` | Page and API on http://localhost:8080. |
+| Chart | `dotnet run --project src/CurveEngine.Export -- chart.json` then `uv run --with matplotlib python/plot_sweep.py chart.json` | Curve and risk for a sweep of 5-year rates. |
+| Benchmark | `dotnet run -c Release --project src/CurveEngine.Demo -- --bench` | See below. |
 
 Web checks, run in `web/`: `npm run build`, `npm test`, `npm run lint` and `npm run format:check`. The page must not use inline scripts or `style` attributes, because the Content-Security-Policy is `default-src 'self'`.
 
 ## Single thread against Parallel.For
 
-Risk by quote bumps each quote and rebuilds the curve. Each bump is independent, so it can run in parallel. Run it with:
-
-```powershell
-dotnet run -c Release --project src/CurveEngine.Demo -- --bench
-```
+Risk by quote bumps each quote and rebuilds the curve. Each bump is independent, so it can run in parallel.
 
 One run, one Mac (Arm64, 8 cores, .NET 10, Release build), taken from my earlier notes and not rerun at this commit. Each cell is the middle of 5 round medians, with the range in brackets.
 
@@ -76,7 +60,7 @@ One run, one Mac (Arm64, 8 cores, .NET 10, Release build), taken from my earlier
 | 5 | 51 µs (50 to 51) | 43 µs (42 to 55) | Cannot be told apart |
 | 51 | 95 µs (95 to 96) | 46 µs (46 to 56) | Parallel about 2x faster |
 
-**One machine, one program.** This is not a speed claim for other machines. The thread pool is already warm. Parallel stays nearly flat between 5 and 51 quotes, which points to scheduling overhead more than useful work.
+**One machine, one program.** This is not a speed claim for other machines. Parallel stays nearly flat between 5 and 51 quotes, which points to scheduling overhead more than useful work. More in [benchmark limits](docs/limitations/benchmarks.md).
 
 ## The order I built it
 
