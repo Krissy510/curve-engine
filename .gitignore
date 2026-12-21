@@ -491,3 +491,4 @@ sweep.png
 *.tfstate
 *.tfstate.*
 *.tfvars
+*.tfvars.json

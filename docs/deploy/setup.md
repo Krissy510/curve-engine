@@ -20,7 +20,7 @@ Only needed to run Terraform or to deploy by hand. The Deploy workflow on GitHub
 - Sign in to Google: `gcloud auth login`, then `gcloud auth application-default login`.
 - Sign in to GitHub: `gh auth login`, then check it with `gh auth status`.
 - Pick the project: `gcloud config set project curve-engine`.
-- In a fresh clone, run `terraform -chdir=infra init` once.
+- In a fresh clone of a project that is already set up, run `terraform -chdir=infra init` once. It needs the state bucket to exist and your `application-default` login. On a new project, skip this: step 2 runs it after step 1 creates the bucket.
 
 ## 1. The state bucket
 
@@ -44,7 +44,7 @@ gcloud auth application-default login
 
 You need the Owner role on the project, and Billing Account Administrator on the billing account (the budget needs it; Owner is not enough).
 
-The state file can hold sensitive values. Never commit state or variable files with real values (`.gitignore` blocks `*.tfstate*` and `*.tfvars`). This setup uses Workload Identity Federation, so it needs no service-account key files. Never create or commit one.
+The state file can hold sensitive values. Never commit state or variable files with real values (`.gitignore` blocks `*.tfstate*`, `*.tfvars` and `*.tfvars.json`). This setup uses Workload Identity Federation, so it needs no service-account key files. Never create or commit one.
 
 ## 2. First apply (two steps)
 

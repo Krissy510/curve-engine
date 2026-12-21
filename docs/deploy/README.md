@@ -95,7 +95,9 @@ gcloud artifacts docker images list europe-west2-docker.pkg.dev/curve-engine/cur
 terraform -chdir=infra apply -var "image=europe-west2-docker.pkg.dev/curve-engine/curve-engine/curve-engine:TAG"
 ```
 
-If you set `image` in `infra/terraform.tfvars`, update it there instead. Do not destroy the whole module: Google keeps a deleted Workload Identity pool for 30 days, so recreating it with the same name fails.
+If you set `image` in `infra/terraform.tfvars`, update it there instead.
+
+Do not destroy the whole module: Google keeps a deleted Workload Identity pool for 30 days, so recreating it with the same name fails.
 
 ## What is checked and what is not
 
