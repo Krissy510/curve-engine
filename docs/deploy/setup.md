@@ -78,11 +78,11 @@ terraform -chdir=infra init
 terraform -chdir=infra apply "-target=google_project_service.apis" "-target=google_artifact_registry_repository.images"
 ```
 
-Step 2: build and push the image (Docker must be running), then apply everything.
+Step 2: build and push the image (Docker must be running), then apply everything. The `--platform` flag matters on ARM machines such as Apple Silicon: Cloud Run needs `linux/amd64`.
 
 ```powershell
 gcloud auth configure-docker "$Region-docker.pkg.dev"
-docker build -t $Image .
+docker build --platform linux/amd64 -t $Image .
 docker push $Image
 terraform -chdir=infra plan
 terraform -chdir=infra apply

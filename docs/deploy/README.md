@@ -48,7 +48,7 @@ gcloud run services update-traffic curve-engine --region europe-west2 --to-lates
 
 ### Deploy by hand instead
 
-Use this if the workflow is not available. It needs Docker running and `gcloud` signed in.
+Use this if the workflow is not available. It needs Docker running and `gcloud` signed in. Cloud Run needs `linux/amd64` images, so keep the `--platform` flag. It matters on ARM machines such as Apple Silicon, where a plain build pushes fine but fails at deploy.
 
 ```powershell
 $Region = "europe-west2"
@@ -58,7 +58,7 @@ $Image = "$Repo/curve-engine:" + (git rev-parse --short HEAD)
 
 ```powershell
 gcloud auth configure-docker "$Region-docker.pkg.dev"
-docker build -t $Image .
+docker build --platform linux/amd64 -t $Image .
 docker push $Image
 gcloud run deploy curve-engine --region $Region --image $Image
 ```
