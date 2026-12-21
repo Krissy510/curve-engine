@@ -32,3 +32,19 @@ For the 5-year swap and the 5-year quote, the value goes from $0 to +$4,465, so 
 **Sanity check:** $10m × 4.4654 (sum of factors) × 0.0001 = $4,465. Year 4 also moved, because it is filled in from years 3 and 5.
 
 The other quotes show zero for this swap. At its market rate only the 5-year quote can change its value.
+
+## Golden example
+
+Use the curve from the [bootstrapping](bootstrapping.md) worked example: quotes 3%, 3.5% and 4% for years 1 to 3, with factors 0.970874, 0.933352 and 0.888299. The swap is a 3-year payer at 3.9% on $10m.
+
+**Value**
+
+    floating side = 1 - 0.888299                      = 0.111701
+    fixed side    = 0.039 × (0.970874 + 0.933352 + 0.888299) = 0.039 × 2.792525 = 0.108908
+    value         = $10m × (0.111701 - 0.108908)      = +$27,925
+
+**3-year DV01** (derivative of the value with respect to the 3-year quote). A 1 basis point rise in the 3-year quote lowers factor 3 by about (factors 1 to 2 summed + factor 3) ÷ (1 + 0.04) × 0.0001 = (1.904226 + 0.888299) ÷ 1.04 × 0.0001 = 0.000268502. The value moves by -(1 + 0.039) of that factor change, so 1.039 × 0.000268502 × $10m = +$2,789.6.
+
+The 1-year and 2-year quotes each cost a little (-$0.88 and -$1.77), because a higher early factor sum raises the fixed side. The three add up to the parallel DV01 within cross terms.
+
+Tests: `Golden_example_3_year_swap_on_the_bootstrapping_curve` in `SwapRiskTests`. The sum check is `Bucketed_DV01_sums_to_the_parallel_DV01`.

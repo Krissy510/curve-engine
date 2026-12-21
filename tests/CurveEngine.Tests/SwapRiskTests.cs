@@ -179,4 +179,56 @@ public class SwapRiskTests
 
         Assert.That(risk.Error!.Kind, Is.EqualTo(SwapErrorKind.CurveFailed));
     }
+
+    private static double ParallelChange(Swap swap, SwapQuote[] quotes, GapFill gapFill)
+    {
+        var bumped = quotes.Select(q => new SwapQuote(q.Years, q.Rate + Swap.BasisPoint)).ToArray();
+        var before = swap.Value(Curve.Build(quotes, gapFill).Curve!).Value!.Value;
+        return swap.Value(Curve.Build(bumped, gapFill).Curve!).Value!.Value - before;
+    }
+
+    // The bucketed bumps and the parallel bump differ only by cross terms (curvature), so the gap
+    // is far below a dollar on 10 million for a 1 basis point bump. The 5 dollar tolerance is loose
+    // on purpose: it still catches a missing or double counted bucket (each is worth hundreds or more).
+    [TestCase(GapFill.LogLinear)]
+    [TestCase(GapFill.Linear)]
+    public void Bucketed_DV01_sums_to_the_parallel_DV01(GapFill gapFill)
+    {
+        foreach (var years in new[] { 1, 2, 3, 4, 5 })
+        {
+            var swap = new Swap(years, 0.0392, 10_000_000);
+            var bucketed = swap.RiskByQuote(FourQuotes, gapFill).Risks!.Sum(r => r.ValueChange);
+            var parallel = ParallelChange(swap, FourQuotes, gapFill);
+
+            Assert.That(bucketed, Is.EqualTo(parallel).Within(5), $"{years}-year swap");
+            Assert.That(parallel, Is.Not.EqualTo(0).Within(1), $"{years}-year swap should have real risk");
+        }
+    }
+
+    [Test]
+    public void Bucketed_DV01_sums_to_the_parallel_DV01_on_a_six_quote_curve()
+    {
+        SwapQuote[] quotes = [.. SampleQuotes.Gbp];
+        var swap = new Swap(8, 0.04, 10_000_000);
+
+        var bucketed = swap.RiskByQuote(quotes).Risks!.Sum(r => r.ValueChange);
+
+        Assert.That(bucketed, Is.EqualTo(ParallelChange(swap, quotes, GapFill.LogLinear)).Within(5));
+    }
+
+    // Worked by hand in docs/curve-maths/swap-value-and-dv01.md ("Golden example").
+    [Test]
+    public void Golden_example_3_year_swap_on_the_bootstrapping_curve()
+    {
+        SwapQuote[] quotes = [new(1, 0.03), new(2, 0.035), new(3, 0.04)];
+        var swap = new Swap(3, 0.039, 10_000_000);
+
+        var value = swap.Value(Curve.Build(quotes).Curve!).Value!.Value;
+        var risk = swap.RiskByQuote(quotes).Risks!;
+
+        Assert.That(value, Is.EqualTo(27925.25).Within(Dollar));
+        Assert.That(risk[0].ValueChange, Is.EqualTo(-0.88).Within(Dollar));
+        Assert.That(risk[1].ValueChange, Is.EqualTo(-1.77).Within(Dollar));
+        Assert.That(risk[2].ValueChange, Is.EqualTo(2789.57).Within(Dollar));
+    }
 }

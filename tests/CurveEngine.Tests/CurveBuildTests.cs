@@ -133,4 +133,23 @@ public class CurveBuildTests
         Assert.That(result.Curve, Is.Not.Null);
         return result.Curve!;
     }
+
+    [TestCase(GapFill.LogLinear)]
+    [TestCase(GapFill.Linear)]
+    public void Round_trip_quotes_to_factors_and_back_gives_the_same_quotes(GapFill gapFill)
+    {
+        // Years 4 and 6 to 9 are filled. The par rate of year n is (1 - factor n) / (sum of factors 1 to n).
+        SwapQuote[] quotes = [new(1, 0.04), new(2, 0.039), new(3, 0.0385), new(5, 0.039), new(10, 0.041)];
+        var curve = Curve.Build(quotes, gapFill).Curve!;
+
+        Assert.Multiple(() =>
+        {
+            foreach (var quote in quotes)
+            {
+                var sumOfFactors = Enumerable.Range(1, quote.Years).Sum(curve.FactorAt);
+                var rate = (1 - curve.FactorAt(quote.Years)) / sumOfFactors;
+                Assert.That(rate, Is.EqualTo(quote.Rate).Within(PriceTolerance), $"{quote.Years}-year quote");
+            }
+        });
+    }
 }
