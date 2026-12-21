@@ -1,0 +1,342 @@
+{
+  "currencies": [
+    {
+      "currency": "USD",
+      "version": 1,
+      "faulted": false,
+      "fault": null,
+      "quotes": [
+        {
+          "years": 1,
+          "rate": 0.04
+        },
+        {
+          "years": 2,
+          "rate": 0.039
+        },
+        {
+          "years": 3,
+          "rate": 0.0385
+        },
+        {
+          "years": 5,
+          "rate": 0.039
+        }
+      ],
+      "curve": [
+        {
+          "year": 1,
+          "discountFactor": 0.9615384615384615,
+          "zeroRate": 0.040000000000000036,
+          "quoted": true
+        },
+        {
+          "year": 2,
+          "discountFactor": 0.926371511068335,
+          "zeroRate": 0.038980519297892924,
+          "quoted": true
+        },
+        {
+          "year": 3,
+          "discountFactor": 0.8929373770386503,
+          "zeroRate": 0.0384677149419419,
+          "quoted": true
+        },
+        {
+          "year": 4,
+          "discountFactor": 0.8587378170774593,
+          "zeroRate": 0.03880696495134517,
+          "quoted": false
+        },
+        {
+          "year": 5,
+          "discountFactor": 0.8258481025002952,
+          "zeroRate": 0.03901056815177251,
+          "quoted": true
+        }
+      ]
+    },
+    {
+      "currency": "EUR",
+      "version": 1,
+      "faulted": true,
+      "fault": "InvalidOperationException: Staged fault for the demo.",
+      "quotes": [
+        {
+          "years": 1,
+          "rate": 0.02
+        },
+        {
+          "years": 2,
+          "rate": 0.020499999999999997
+        },
+        {
+          "years": 3,
+          "rate": 0.0215
+        },
+        {
+          "years": 5,
+          "rate": 0.0235
+        },
+        {
+          "years": 7,
+          "rate": 0.025
+        },
+        {
+          "years": 10,
+          "rate": 0.0265
+        }
+      ],
+      "curve": [
+        {
+          "year": 1,
+          "discountFactor": 0.9803921568627451,
+          "zeroRate": 0.020000000000000018,
+          "quoted": true
+        },
+        {
+          "year": 2,
+          "discountFactor": 0.960217501993448,
+          "zeroRate": 0.02050512755090006,
+          "quoted": true
+        },
+        {
+          "year": 3,
+          "discountFactor": 0.9381075793779655,
+          "zeroRate": 0.02152527922255043,
+          "quoted": true
+        },
+        {
+          "year": 4,
+          "discountFactor": 0.9137185624898496,
+          "zeroRate": 0.022814527879277957,
+          "quoted": false
+        },
+        {
+          "year": 5,
+          "discountFactor": 0.8899636137596344,
+          "zeroRate": 0.023588857967947963,
+          "quoted": true
+        },
+        {
+          "year": 6,
+          "discountFactor": 0.8647818708127611,
+          "zeroRate": 0.024508510922422788,
+          "quoted": false
+        },
+        {
+          "year": 7,
+          "discountFactor": 0.8403126515781365,
+          "zeroRate": 0.025165911726695356,
+          "quoted": true
+        },
+        {
+          "year": 8,
+          "discountFactor": 0.8154139070025651,
+          "zeroRate": 0.025835527341782294,
+          "quoted": false
+        },
+        {
+          "year": 9,
+          "discountFactor": 0.7912529205462786,
+          "zeroRate": 0.026356641857050223,
+          "quoted": false
+        },
+        {
+          "year": 10,
+          "discountFactor": 0.7678078321897519,
+          "zeroRate": 0.02677372406202294,
+          "quoted": true
+        }
+      ]
+    },
+    {
+      "currency": "GBP",
+      "version": 1,
+      "faulted": false,
+      "fault": null,
+      "quotes": [
+        {
+          "years": 1,
+          "rate": 0.0375
+        },
+        {
+          "years": 2,
+          "rate": 0.037000000000000005
+        },
+        {
+          "years": 3,
+          "rate": 0.037000000000000005
+        },
+        {
+          "years": 5,
+          "rate": 0.0375
+        },
+        {
+          "years": 7,
+          "rate": 0.0385
+        },
+        {
+          "years": 10,
+          "rate": 0.04
+        }
+      ],
+      "curve": [
+        {
+          "year": 1,
+          "discountFactor": 0.9638554216867469,
+          "zeroRate": 0.03750000000000009,
+          "quoted": true
+        },
+        {
+          "year": 2,
+          "discountFactor": 0.9299299415598751,
+          "zeroRate": 0.036990754581474716,
+          "quoted": true
+        },
+        {
+          "year": 3,
+          "discountFactor": 0.8967501847250482,
+          "zeroRate": 0.036993836378491185,
+          "quoted": true
+        },
+        {
+          "year": 4,
+          "discountFactor": 0.8636524669588221,
+          "zeroRate": 0.0373259573545337,
+          "quoted": false
+        },
+        {
+          "year": 5,
+          "discountFactor": 0.8317763368097413,
+          "zeroRate": 0.03752528099525887,
+          "quoted": true
+        },
+        {
+          "year": 6,
+          "discountFactor": 0.7987365470517156,
+          "zeroRate": 0.03816426048812538,
+          "quoted": false
+        },
+        {
+          "year": 7,
+          "discountFactor": 0.7670091626350601,
+          "zeroRate": 0.03862091533271306,
+          "quoted": true
+        },
+        {
+          "year": 8,
+          "discountFactor": 0.7344723477217022,
+          "zeroRate": 0.03932905597816494,
+          "quoted": false
+        },
+        {
+          "year": 9,
+          "discountFactor": 0.7033157566391383,
+          "zeroRate": 0.039880165817851365,
+          "quoted": false
+        },
+        {
+          "year": 10,
+          "discountFactor": 0.6734808397773904,
+          "zeroRate": 0.04032126408701919,
+          "quoted": true
+        }
+      ]
+    },
+    {
+      "currency": "JPY",
+      "version": 1,
+      "faulted": false,
+      "fault": null,
+      "quotes": [
+        {
+          "years": 1,
+          "rate": 0.006
+        },
+        {
+          "years": 2,
+          "rate": 0.006999999999999999
+        },
+        {
+          "years": 3,
+          "rate": 0.008
+        },
+        {
+          "years": 5,
+          "rate": 0.01
+        },
+        {
+          "years": 7,
+          "rate": 0.0115
+        },
+        {
+          "years": 10,
+          "rate": 0.013500000000000002
+        }
+      ],
+      "curve": [
+        {
+          "year": 1,
+          "discountFactor": 0.9940357852882704,
+          "zeroRate": 0.006000000000000005,
+          "quoted": true
+        },
+        {
+          "year": 2,
+          "discountFactor": 0.9861387780565861,
+          "zeroRate": 0.007003503497408969,
+          "quoted": true
+        },
+        {
+          "year": 3,
+          "discountFactor": 0.9763478209258345,
+          "zeroRate": 0.008010709454842058,
+          "quoted": true
+        },
+        {
+          "year": 4,
+          "discountFactor": 0.9637347299538505,
+          "zeroRate": 0.009277571984598998,
+          "quoted": false
+        },
+        {
+          "year": 5,
+          "discountFactor": 0.9512845830274798,
+          "zeroRate": 0.010038453623784305,
+          "quoted": true
+        },
+        {
+          "year": 6,
+          "discountFactor": 0.9368294165254211,
+          "zeroRate": 0.010935032849684667,
+          "quoted": false
+        },
+        {
+          "year": 7,
+          "discountFactor": 0.9225939023149377,
+          "zeroRate": 0.011575933805607841,
+          "quoted": true
+        },
+        {
+          "year": 8,
+          "discountFactor": 0.9057956469233781,
+          "zeroRate": 0.012444490407333975,
+          "quoted": false
+        },
+        {
+          "year": 9,
+          "discountFactor": 0.8893032480776857,
+          "zeroRate": 0.013120549983705043,
+          "quoted": false
+        },
+        {
+          "year": 10,
+          "discountFactor": 0.8731111368527267,
+          "zeroRate": 0.01366172266614707,
+          "quoted": true
+        }
+      ]
+    }
+  ]
+}

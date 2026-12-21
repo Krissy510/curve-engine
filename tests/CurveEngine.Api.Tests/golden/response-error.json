@@ -1,0 +1,1 @@
+{"message":"The curve could not be built.","errors":[{"source":"curve","kind":"DuplicateYear","message":"Year 2 appears more than once.","index":2}]}

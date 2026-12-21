@@ -1,0 +1,3 @@
+{ "quotes": [ {"years":1,"rate":0.04}, {"years":2,"rate":0.039}, {"years":3,"rate":0.0385}, {"years":5,"rate":0.039} ],
+  "swap": {"years":5,"fixedRate":0.039,"amount":10000000},
+  "gapFill": "logLinear", "includeRisk": true }
