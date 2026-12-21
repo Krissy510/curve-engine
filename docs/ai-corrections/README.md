@@ -10,4 +10,4 @@ The AI wrote the code. I made the design decisions and reviewed the code. These 
 | [Journal design](journal-design.md): bigger than needed | A review agent |
 | [Benchmark claims](benchmark-claims.md): the docs claimed more than the numbers showed | A review agent |
 
-The pattern: the AI tends to state things more firmly than it has checked, and to cut or defer work that matters. Questions and independent review catch both.
+The pattern: the AI states things more firmly than it has checked, and cuts work that matters. Each example above is one of those.
