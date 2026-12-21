@@ -251,7 +251,7 @@ main > * + * {
     gap: 0.4rem;
     margin: 0.6rem 0;
     color: var(--accent);
-    opacity: 0.8;
+    opacity: 1;
   }
   .arrow-desktop {
     display: none;
@@ -283,7 +283,7 @@ main > * + * {
     gap: 0.4rem;
     margin: 0.6rem 0;
     color: var(--accent);
-    opacity: 0.8;
+    opacity: 1;
   }
   .arrow-desktop {
     display: none;
