@@ -296,8 +296,7 @@ main > * + * {
     font-size: 0.75rem;
   }
   /* On a phone the label ends the rule: terms first, then "= Pay fixed value". */
-  .rule-label {
-    order: 1;
+  .sum-rule .tail {
     padding-left: 0.75rem;
     border-left: 3px solid var(--border);
     font-weight: 600;

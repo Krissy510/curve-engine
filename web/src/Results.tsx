@@ -195,12 +195,9 @@ function WhoGains({
         <>
           <p className="sum">
             <span className="sum-rule">
-              <span className="rule-label">
-                <span className="lead">Pay fixed value =</span>
-                <span className="tail">= Pay fixed value</span>
-              </span>{" "}
-              <span className="term">notional</span> <span className="term">× (par - fixed)</span>{" "}
-              <span className="term">× annuity</span>
+              <span className="lead">Pay fixed value =</span> <span className="term">notional</span>{" "}
+              <span className="term">× (par - fixed)</span> <span className="term">× annuity</span>{" "}
+              <span className="tail">= Pay fixed value</span>
             </span>
             <span className="sum-arrow" aria-hidden="true">
               <span className="arrow-desktop">→</span>
