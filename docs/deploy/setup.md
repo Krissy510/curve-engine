@@ -129,5 +129,5 @@ The files and commands here use this project's names. For another project or a f
 
 - **State bucket:** bucket names are global, so pick your own. Change it in `infra/versions.tf` and in step 1.
 - **Terraform variables** (`infra/variables.tf`, or `terraform.tfvars`): `project_id`, `region`, `github_repo` (`owner/name`), `github_repo_id` and `github_owner_id`. Get the ids with `gh api repos/OWNER/NAME --jq '.id, .owner.id'`.
-- **Image paths:** replace `curve-engine` in the registry path in the commands on these pages.
-- **Deploy workflow:** change `CLOUDSDK_CORE_PROJECT`, `REGION`, `SERVICE` and `IMAGE` in `.github/workflows/deploy.yml`.
+- **Image paths:** change only the project part and the region, as in `REGION-docker.pkg.dev/PROJECT/curve-engine/curve-engine`. The registry repository and the Cloud Run service are both named `curve-engine` in `infra/main.tf` (`repository_id` and the service `name`), and the deploy account is allowed to update only that service. Keep those two names unless you change them in `infra/main.tf` too.
+- **Deploy workflow:** change `CLOUDSDK_CORE_PROJECT`, `REGION` and the project part of `IMAGE` in `.github/workflows/deploy.yml`. Change `SERVICE` and the rest of `IMAGE` only if you renamed them in `infra/main.tf`.
