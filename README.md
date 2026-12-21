@@ -2,6 +2,8 @@
 
 Interest rate swap quotes go in. A discount curve comes out, and it stays up to date as new quotes arrive.
 
+**[Try the live what-if page](https://curve-engine-bedliw2pea-nw.a.run.app)** (the first load after a pause can be slow).
+
 **What this shows:** a live-updating service with a clear concurrency design, maths checked against hand-worked numbers, honest benchmarking, and AI-written code that I reviewed and corrected.
 
 - **All quotes are synthetic. This is not for real trading.**
