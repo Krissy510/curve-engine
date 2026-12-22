@@ -84,7 +84,7 @@ Two machines, shown side by side and never averaged. Each run warms up for 5 sec
 | | Mac | Windows |
 |---|---|---|
 | Machine | Apple M2, 8 cores (4 performance, 4 efficiency), Arm64, .NET 10.0.14 | Intel i7, 28 logical cores, x64, Windows 11, .NET 10.0.16 |
-| Runs | 3 runs | 6 runs |
+| Runs | 6 runs | 6 runs |
 
 **Risk by quote, one thread against `Parallel.For`.** This is the risk sweep, not the single writer.
 
@@ -97,12 +97,12 @@ Two machines, shown side by side and never averaged. Each run warms up for 5 sec
 
 | | Mac | Windows |
 |---|---|---|
-| Quote to new snapshot, publish and wait for the ack (median) | 13 µs (12.7 to 13.0), single rounds up to 19 µs | 9 to 15 µs, it differs between runs |
-| 99th percentile and slowest quote | not recorded | 24 to 38 µs and 91 to 135 µs (6 runs) |
+| Quote to new snapshot, publish and wait for the ack (median) | 13 µs (12.7 to 15.7), single rounds up to 19 µs | 9 to 15 µs, it differs between runs |
+| 99th percentile and slowest quote | 21 to 26 µs and 76 to 93 µs (3 runs) | 24 to 38 µs and 91 to 135 µs (6 runs) |
 | What-if curve and value, 5 quotes / 51 quotes | 7.6 µs / 1.7 µs | 6.5 µs / 1.6 µs |
-| Quotes completed per second, one at a time | about 77,000 to 79,000 (from the median, not yet recomputed from the mean) | about 62,000 to 65,000 (3 runs, from the mean) |
+| Quotes completed per second, one at a time | about 62,000 to 66,000 (3 runs) | about 62,000 to 65,000 (3 runs) |
 
-**Headroom: at least about 50 times** against a synthetic load of 1,000 quotes per second. The worst round was 53x on the Mac (from the median) and 58x on Windows (from the mean). I chose the 1,000 as a round number. It is not measured from a feed, and it is counted as all landing on one worker.
+**Headroom: at least about 55 times** against a synthetic load of 1,000 quotes per second. The worst round was 55x on the Mac and 58x on Windows, both worked out from the mean. I chose the 1,000 as a round number. It is not measured from a feed, and it is counted as all landing on one worker.
 
 At that load a worker would be busy about 1 to 2% of the time, if one ack round trip is taken as its service time. This is a closed-loop latency measurement with one quote in flight, so no queue builds. It supports one claim only: no case for more workers at this load. It says nothing about where a worker would saturate, or about bursts. More in [benchmark limits](docs/limitations/benchmarks.md).
 
