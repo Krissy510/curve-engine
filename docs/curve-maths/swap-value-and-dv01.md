@@ -40,8 +40,8 @@ Use the curve from the [bootstrapping](bootstrapping.md) worked example: quotes 
 **Value**
 
     floating side = 1 - 0.888299                      = 0.111701
-    fixed side    = 0.039 × (0.970874 + 0.933352 + 0.888299) = 0.039 × 2.792525 = 0.108908
-    value         = $10m × (0.111701 - 0.108908)      = +$27,925
+    fixed side    = 0.039 × (0.970874 + 0.933352 + 0.888299) = 0.039 × 2.792525 = 0.1089085
+    value         = $10m × (0.111701 - 0.1089085)     = +$27,925
 
 **3-year DV01** (the value change when the 3-year quote rises 1 basis point, from 4% to 4.01%, with the curve rebuilt). Factors 1 and 2 do not move. Factor 3 falls by (factors 1 to 2 summed + factor 3) ÷ (1 + 0.0401) × 0.0001 = (1.904226 + 0.888299) ÷ 1.0401 × 0.0001 = 0.000268486. The value moves by 1.039 times that factor change (the floating side rises by the full change and the fixed side falls by 3.9% of it), so 1.039 × 0.000268486 × $10m = +$2,789.57.
 
