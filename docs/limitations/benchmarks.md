@@ -21,5 +21,6 @@ The 1,000 is a round number I chose to compare against. It is not measured from 
 
 - One machine, 9 runs of the program for the live path figures, each with 5 rounds. Not a claim for other machines.
 - The release was run with nothing else heavy on the machine, but it was not an isolated lab machine. The 34 microsecond run shows it was not perfectly quiet.
+- The single-thread sweep takes about the same time at 5 and at 51 quotes (about 84 to 88 microseconds). This is a coincidence of two effects, not a bug. The 5-quote sweep does 6 curve builds, each slower because its years have gaps to fill. The 51-quote sweep does 52 builds, each fast because it has no gaps. The allocations per sweep differ a lot (about 14 KB against 499 KB), so the work is not the same.
 - The server is not timed. HTTP, JSON and the network are not in these numbers.
 - At 5 quotes the single thread and `Parallel.For` could not be told apart on an earlier machine. On this one `Parallel.For` is about 2.3 times faster at 5 quotes and about 2.6 times at 51.
