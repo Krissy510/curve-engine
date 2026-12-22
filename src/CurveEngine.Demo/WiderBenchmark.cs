@@ -61,10 +61,10 @@ public static class WiderBenchmark
             // One worker takes one quote at a time here. Quotes per second is the quotes completed in a round divided by
             // the time the round took, so slow quotes count. That is one over the mean latency, not one over the median.
             // Quotes queued in a burst are applied in batches (one curve build per batch), which is faster but depends on the quotes, so it is not measured.
-            var perSecond = latency.Select(t => 1_000_000 / t.Samples.Average()).ToArray();
+            var perSecond = QuotesPerSecond(latency);
             Line(output, culture, "Quotes completed per second, one at a time (quotes divided by round time, no batching)", perSecond, "quotes/s");
             output.WriteLine(string.Create(culture,
-                $"Headroom: {Middle(perSecond) / SyntheticLoadQuotesPerSecond:0}x in the middle round, at least {Math.Floor(perSecond.Min() / SyntheticLoadQuotesPerSecond):0}x in the worst round (rounded down), against a synthetic load of {SyntheticLoadQuotesPerSecond:0} quotes/s (best round {perSecond.Max() / SyntheticLoadQuotesPerSecond:0}x)."));
+                $"Headroom: {Middle(perSecond) / SyntheticLoadQuotesPerSecond:0}x in the middle round, at least {WorstRoundHeadroom(perSecond):0}x in the worst round (rounded down), against a synthetic load of {SyntheticLoadQuotesPerSecond:0} quotes/s (best round {perSecond.Max() / SyntheticLoadQuotesPerSecond:0}x)."));
             output.WriteLine("The load is a round number I chose to compare against. It is not measured from a feed.");
         }
         finally
@@ -72,6 +72,20 @@ public static class WiderBenchmark
             live.StopAsync().GetAwaiter().GetResult();
         }
     }
+
+    /// <summary>
+    /// Quotes completed per second in each round: the quotes in the round divided by the time the round took.
+    /// That is one over the mean latency, so a slow quote counts. It is not one over the median.
+    /// </summary>
+    public static double[] QuotesPerSecond(IReadOnlyList<DvBenchmark.Timing> rounds) =>
+        rounds.Select(round => 1_000_000 / round.Samples.Average()).ToArray();
+
+    /// <summary>
+    /// The headroom of the slowest round against the synthetic load, rounded down. It is printed as "at least",
+    /// so it must never be higher than what was measured.
+    /// </summary>
+    public static double WorstRoundHeadroom(IReadOnlyList<double> quotesPerSecond) =>
+        Math.Floor(quotesPerSecond.Min() / SyntheticLoadQuotesPerSecond);
 
     private static LiveCurve Start()
     {
