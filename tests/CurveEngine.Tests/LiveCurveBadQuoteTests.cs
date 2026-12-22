@@ -45,20 +45,26 @@ public class LiveCurveBadQuoteTests
     public async Task A_bad_live_quote_leaves_the_last_good_snapshot_and_the_curve_keeps_working(SwapQuote[] batch, CurveErrorKind kind)
     {
         var live = LiveCurve.Start(Start).Live!;
-        var first = live.GetSnapshot();
-
-        var result = await live.PublishAndWait(batch[^1]).WaitAsync(Token);
-
-        Assert.Multiple(() =>
+        try
         {
-            Assert.That(result.Snapshot, Is.Null);
-            Assert.That(result.Rejection!.Error.Kind, Is.EqualTo(kind));
-            Assert.That(live.GetSnapshot(), Is.SameAs(first));
-        });
+            var first = live.GetSnapshot();
 
-        var good = await live.PublishAndWait(new SwapQuote(5, 0.041)).WaitAsync(Token);
-        Assert.That(good.Snapshot!.Version, Is.EqualTo(2));
-        await live.StopAsync().WaitAsync(Token);
+            var result = await live.PublishAndWait(batch[^1]).WaitAsync(Token);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(result.Snapshot, Is.Null);
+                Assert.That(result.Rejection!.Error.Kind, Is.EqualTo(kind));
+                Assert.That(live.GetSnapshot(), Is.SameAs(first));
+            });
+
+            var good = await live.PublishAndWait(new SwapQuote(5, 0.041)).WaitAsync(Token);
+            Assert.That(good.Snapshot!.Version, Is.EqualTo(2));
+        }
+        finally
+        {
+            await StopQuietly(live);
+        }
     }
 
     [Test]
@@ -118,8 +124,8 @@ public class LiveCurveBadQuoteTests
         finally
         {
             gate.Set();
+            await StopQuietly(live);
         }
-        await live.StopAsync().WaitAsync(Token);
     }
 
     [Test]
@@ -148,6 +154,19 @@ public class LiveCurveBadQuoteTests
             Assert.That(result.Rejection, Is.Null);
             Assert.That(result.Snapshot!.Quotes.Single(quote => quote.Years == 5).Rate, Is.EqualTo(0.041));
         });
+    }
+
+    // Runs in a finally, so a failed assertion or a cancelled test does not leave the worker running.
+    // It does not use the test's token, which may already be cancelled, and it never waits for more than a few seconds.
+    private static async Task StopQuietly(LiveCurve live)
+    {
+        try
+        {
+            await live.StopAsync().WaitAsync(TimeSpan.FromSeconds(5));
+        }
+        catch (Exception exception) when (exception is TimeoutException or OperationCanceledException)
+        {
+        }
     }
 
     // Built directly, so no live worker is started that these synchronous tests could not stop.
