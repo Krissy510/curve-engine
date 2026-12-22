@@ -59,9 +59,10 @@ public class CurveErrorTests
     [Test]
     public void Rates_are_fractions_so_a_percent_typed_as_a_whole_number_is_named_in_the_message()
     {
-        var result = Curve.Build([new(1, 0.03), new(2, 3.0)]);
+        var result = Curve.Build([new(1, 0.03), new(2, 37.0)]);
 
-        Assert.That(result.Error?.Message, Does.Contain("2").And.Contain("3"));
+        // 37 is not in the fixed guidance text ("so 3% is 0.03"), so it can only come from the offending rate.
+        Assert.That(result.Error?.Message, Does.Contain("2-year").And.Contain("37"));
     }
 
     [Test]

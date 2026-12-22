@@ -19,7 +19,8 @@ public class LiveCurveBadQuoteTests
         yield return new TestCaseData(new[] { new SwapQuote(0, 0.04) }, CurveErrorKind.InvalidYear).SetName("Zero years");
         yield return new TestCaseData(new[] { new SwapQuote(-3, 0.04) }, CurveErrorKind.InvalidYear).SetName("Negative years");
         yield return new TestCaseData(new[] { new SwapQuote(52, 0.04) }, CurveErrorKind.InvalidYear).SetName("Year past 51");
-        yield return new TestCaseData(new[] { new SwapQuote(2, 0.0391), new(5, double.NaN) }, CurveErrorKind.InvalidRate).SetName("Good quote beside a bad one");
+        // Valid rate, but the year-5 factor would be negative, so the bootstrap fails.
+        yield return new TestCaseData(new[] { new SwapQuote(5, 0.39) }, CurveErrorKind.InvalidFactor).SetName("Rate that gives a non-positive factor");
     }
 
     [TestCaseSource(nameof(BadBatches))]
@@ -57,6 +58,67 @@ public class LiveCurveBadQuoteTests
 
         var good = await live.PublishAndWait(new SwapQuote(5, 0.041)).WaitAsync(Token);
         Assert.That(good.Snapshot!.Version, Is.EqualTo(2));
+        await live.StopAsync().WaitAsync(Token);
+    }
+
+    [Test]
+    public void A_good_quote_beside_a_bad_one_rejects_the_whole_batch()
+    {
+        var start = Build();
+
+        var result = BatchUpdate.Apply(start, [new SwapQuote(2, 0.0391), new SwapQuote(5, double.NaN)], GapFill.LogLinear);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(result.Snapshot, Is.Null);
+            Assert.That(result.Rejection!.Error.Kind, Is.EqualTo(CurveErrorKind.InvalidRate));
+            Assert.That(start.Quotes, Is.EqualTo(Start));
+        });
+    }
+
+    [Test]
+    [CancelAfter(30_000)]
+    public async Task A_good_and_a_bad_quote_in_one_live_batch_are_both_rejected_and_the_good_one_is_not_applied()
+    {
+        using var entered = new ManualResetEventSlim();
+        using var gate = new ManualResetEventSlim();
+        var calls = 0;
+        var live = LiveCurve.Start(Start, GapFill.LogLinear, (snapshot, batch, gapFill) =>
+        {
+            if (Interlocked.Increment(ref calls) == 1)
+            {
+                entered.Set();
+                gate.Wait(Token);
+            }
+            return BatchUpdate.Apply(snapshot, batch, gapFill);
+        }).Live!;
+
+        try
+        {
+            // The worker holds the first quote at the gate, so the next two wait in the queue and share a batch.
+            var first = live.PublishAndWait(new SwapQuote(5, 0.04));
+            entered.Wait(Token);
+            var good = live.PublishAndWait(new SwapQuote(2, 0.0391));
+            var bad = live.PublishAndWait(new SwapQuote(5, double.NaN));
+            gate.Set();
+
+            var results = await Task.WhenAll(first, good, bad).WaitAsync(Token);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(results[0].Snapshot, Is.Not.Null);
+                Assert.That(results[1].Rejection, Is.Not.Null);
+                Assert.That(results[2].Rejection, Is.SameAs(results[1].Rejection));
+            });
+
+            // The year-2 quote from the rejected batch was not applied, and the curve still takes a good quote.
+            var after = await live.PublishAndWait(new SwapQuote(5, 0.041)).WaitAsync(Token);
+            Assert.That(after.Snapshot!.Quotes.Single(quote => quote.Years == 2).Rate, Is.EqualTo(0.039));
+        }
+        finally
+        {
+            gate.Set();
+        }
         await live.StopAsync().WaitAsync(Token);
     }
 
