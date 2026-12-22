@@ -98,13 +98,13 @@ Two machines, shown side by side and never averaged. Each run warms up for 5 sec
 | | Mac | Windows |
 |---|---|---|
 | Quote to new snapshot, publish and wait for the ack (median) | 13 µs (12.7 to 13.0), single rounds up to 19 µs | 9 to 15 µs, it differs between runs |
-| 99th percentile and slowest quote | not recorded | 24 to 34 µs and 91 to 135 µs (3 runs) |
+| 99th percentile and slowest quote | not recorded | 24 to 38 µs and 91 to 135 µs (6 runs) |
 | What-if curve and value, 5 quotes / 51 quotes | 7.6 µs / 1.7 µs | 6.5 µs / 1.6 µs |
-| Quotes per second one worker sustains (middle round) | about 77,000 to 79,000 | about 67,000 to 112,000 |
+| Quotes completed per second, one at a time | about 77,000 to 79,000 (from the median, not yet recomputed from the mean) | about 62,000 to 65,000 (3 runs, from the mean) |
 
-**Headroom: at least about 50 times** against a synthetic load of 1,000 quotes per second. That is the worst round on the Mac (53x). The middle is 77x on the Mac and 67x to 112x on Windows. I chose the 1,000 as a round number. It is not measured from a feed, and it is counted as all landing on one worker.
+**Headroom: at least about 50 times** against a synthetic load of 1,000 quotes per second. The worst round was 53x on the Mac (from the median) and 58x on Windows (from the mean). I chose the 1,000 as a round number. It is not measured from a feed, and it is counted as all landing on one worker.
 
-This is a latency figure with one quote in flight, so no queue builds. It is not a queueing test. So: no case for more workers at this load, and a worker would need about 50,000 quotes per second or more before it became the limit. More in [benchmark limits](docs/limitations/benchmarks.md).
+At that load a worker would be busy about 1 to 2% of the time, if one ack round trip is taken as its service time. This is a closed-loop latency measurement with one quote in flight, so no queue builds. It supports one claim only: no case for more workers at this load. It says nothing about where a worker would saturate, or about bursts. More in [benchmark limits](docs/limitations/benchmarks.md).
 
 **Two machines, indicative, not a live measurement.** This is not a speed claim for other machines. The API does not save to disk, so no disk write is in these numbers.
 

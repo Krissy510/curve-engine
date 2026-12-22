@@ -58,10 +58,11 @@ public static class WiderBenchmark
                 Line(output, culture, $"What-if curve and value, {name} quotes (median)", built.Select(t => t.MedianMicroseconds).ToArray(), "us");
             }
 
-            // One worker takes one quote at a time here, so quotes per second is one second over the latency.
+            // One worker takes one quote at a time here. Quotes per second is the quotes completed in a round divided by
+            // the time the round took, so slow quotes count. That is one over the mean latency, not one over the median.
             // Quotes queued in a burst are applied in batches (one curve build per batch), which is faster but depends on the quotes, so it is not measured.
-            var perSecond = medians.Select(m => 1_000_000 / m).ToArray();
-            Line(output, culture, "Quotes per second one worker sustains (one snapshot per quote, no batching)", perSecond, "quotes/s");
+            var perSecond = latency.Select(t => 1_000_000 / t.Samples.Average()).ToArray();
+            Line(output, culture, "Quotes completed per second, one at a time (quotes divided by round time, no batching)", perSecond, "quotes/s");
             output.WriteLine(string.Create(culture,
                 $"Headroom: {Middle(perSecond) / SyntheticLoadQuotesPerSecond:0}x in the middle round, at least {perSecond.Min() / SyntheticLoadQuotesPerSecond:0}x in the worst round, against a synthetic load of {SyntheticLoadQuotesPerSecond:0} quotes/s (best round {perSecond.Max() / SyntheticLoadQuotesPerSecond:0}x)."));
             output.WriteLine("The load is a round number I chose to compare against. It is not measured from a feed.");
