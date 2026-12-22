@@ -7,11 +7,11 @@ The numbers come from two machines, shown side by side in the [README](../../REA
 - **Mac:** Apple M2, 8 cores (4 performance, 4 efficiency), Arm64, .NET 10.0.14. 6 runs at the 5 second warm-up (3 of them with the tail and mean-based throughput figures), plugged in, nothing else heavy running.
 - **Windows:** Intel i7, 28 logical cores, x64, Windows 11, .NET 10.0.16. 6 runs, on mains power and the High performance plan, with the usual background software running.
 
-They are indicative only, not a live measurement of the running service, and all quotes are synthetic. A winner is named only when the round ranges do not overlap.
+All runs are from 22 Dec 2026. They are indicative only, not a live measurement of the running service, and all quotes are synthetic. A winner is named only when the round ranges do not overlap.
 
 ## Warm-up
 
-Each case warms up for at least 5 seconds before timing. The first version used 0.5 seconds, and that was too short. On the Windows machine it left the 5-quote single-thread sweep at about 85 to 88 microseconds. A 3 second warm-up settled it at about 39, with no runtime settings changed. The earlier explanation, that the two sweeps cost the same by coincidence, was wrong: it was just under-warming. On the Mac the longer warm-up changed almost nothing.
+Each timed case warms up for at least 5 seconds before timing. The snapshot pointer reads are the exception: they run for one second with no warm-up, which is another reason not to rely on that figure. The first version used 0.5 seconds, and that was too short. On the Windows machine it left the 5-quote single-thread sweep at about 85 to 88 microseconds. A 3 second warm-up settled it at about 39, with no runtime settings changed. The earlier explanation, that the two sweeps cost the same by coincidence, was wrong: it was just under-warming. On the Mac the longer warm-up changed almost nothing.
 
 A sweep is one baseline build plus one build per quote. At 5 quotes that is 6 builds, about 6.5 microseconds each on Windows and 7.6 on the Mac, which gives the measured 40 and 47 microseconds. At 51 quotes it is 52 faster builds, about 1.6 microseconds each, which gives about 85 on Windows and 88 on the Mac, close to the 86 and 93 measured. The 5-quote curve has gaps to fill, so each build costs more.
 

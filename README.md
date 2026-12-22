@@ -79,12 +79,13 @@ Python has no unit tests. The script's own checks are the test, and CI does not 
 
 Risk by quote bumps each quote and rebuilds the curve. Each bump is independent, so it can run in parallel. The same `--bench` run also times the live path. All quotes are synthetic.
 
-Two machines, shown side by side and never averaged. Each run warms up for 5 seconds, then times 5 rounds. Cells are the middle of the runs, with the range of the runs in brackets.
+Two machines, shown side by side and never averaged. Each run warms up for 5 seconds, then times 5 rounds. The snapshot pointer reads are the exception: one second each, with no warm-up. Cells are the middle of the runs, with the range of the runs in brackets.
 
 | | Mac | Windows |
 |---|---|---|
 | Machine | Apple M2, 8 cores (4 performance, 4 efficiency), Arm64, .NET 10.0.14 | Intel i7, 28 logical cores, x64, Windows 11, .NET 10.0.16 |
 | Runs | 6 runs | 6 runs |
+| Date | 22 Dec 2026 | 22 Dec 2026 |
 
 **Risk by quote, one thread against `Parallel.For`.** This is the risk sweep, not the single writer.
 
