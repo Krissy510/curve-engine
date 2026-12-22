@@ -9,4 +9,4 @@ What the engine does not do.
 | [Made-up rates](made-up-rates.md) | Never add values across currencies |
 | [Risk cost](risk-cost.md) | Risk rebuilds the curve once per quote |
 | [Crash recovery](crash-recovery.md) | Survives a process crash, not power loss |
-| [Benchmarks](benchmarks.md) | Only the risk sweep is timed |
+| [Benchmarks](benchmarks.md) | Two machines, indicative, synthetic quotes, no server timing |

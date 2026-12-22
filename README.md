@@ -75,18 +75,39 @@ gh variable set GCP_DEPLOY_SA --body "$(terraform -chdir=infra output -raw deplo
 
 Python has no unit tests. The script's own checks are the test, and CI does not run them.
 
-## Single thread against Parallel.For
+## Benchmarks
 
-Risk by quote bumps each quote and rebuilds the curve. Each bump is independent, so it can run in parallel.
+Risk by quote bumps each quote and rebuilds the curve. Each bump is independent, so it can run in parallel. The same `--bench` run also times the live path. All quotes are synthetic.
 
-One run, one Mac (Arm64, 8 cores, .NET 10, Release build), taken from my earlier notes and not rerun at this commit. Each cell is the middle of 5 round medians, with the range in brackets.
+Two machines, shown side by side and never averaged. Each run warms up for 5 seconds, then times 5 rounds. The snapshot pointer reads are the exception: one second each, with no warm-up. Cells are the middle of the runs, with the range of the runs in brackets.
 
-| Quotes | Single thread | Parallel | Result |
-|---|---|---|---|
-| 5 | 51 µs (50 to 51) | 43 µs (42 to 55) | Cannot be told apart |
-| 51 | 95 µs (95 to 96) | 46 µs (46 to 56) | Parallel about 2x faster |
+| | Mac | Windows |
+|---|---|---|
+| Machine | Apple M2, 8 cores (4 performance, 4 efficiency), Arm64, .NET 10.0.14 | Intel i7, 28 logical cores, x64, Windows 11, .NET 10.0.16 |
+| Runs | 6 runs | 6 runs |
+| Date | 22 Dec 2026 | 22 Dec 2026 |
 
-**One machine, one program.** This is not a speed claim for other machines. Parallel stays nearly flat between 5 and 51 quotes, which points to scheduling overhead more than useful work. More in [benchmark limits](docs/limitations/benchmarks.md).
+**Risk by quote, one thread against `Parallel.For`.** This is the risk sweep, not the single writer.
+
+| Quotes | Mac single | Mac parallel | Windows single | Windows parallel |
+|---|---|---|---|---|
+| 5 | 48 µs (47 to 48) | 51 µs (50 to 51), no faster than single | 40 µs (39 to 42) | 25 µs (23 to 26), about 1.5 to 1.8x faster |
+| 51 | 93 µs (92 to 93) | 46 µs (46), about 2.0x faster | 86 µs (83 to 90) | 33 µs (31 to 36), about 2.4 to 2.7x faster |
+
+**Live path, one currency, one worker**
+
+| | Mac | Windows |
+|---|---|---|
+| Quote to new snapshot, publish and wait for the ack (median) | 13 µs (12.7 to 15.7), single rounds up to 19 µs | 9 to 15 µs, it differs between runs |
+| 99th percentile and slowest quote | 21 to 26 µs and 76 to 93 µs (3 runs) | 24 to 38 µs and 91 to 135 µs (6 runs) |
+| What-if curve and value, 5 quotes / 51 quotes | 7.6 µs / 1.7 µs | 6.5 µs / 1.6 µs |
+| Quotes completed per second, one at a time | about 62,000 to 66,000 (3 runs) | about 62,000 to 102,000 (4 runs, it differs between runs) |
+
+**Headroom: at least about 54 times** against a synthetic load of 1,000 quotes per second. The worst round, rounded down, was 54x on the Mac and 58x on Windows, both worked out from the mean. I chose the 1,000 as a round number. It is not measured from a feed, and it is counted as all landing on one worker.
+
+At that load a worker would be busy about 1 to 2% of the time, if one ack round trip is taken as its service time. This is a closed-loop latency measurement with one quote in flight, so no queue builds. It supports one claim only: no case for more workers at this load. It says nothing about where a worker would saturate, or about bursts. More in [benchmark limits](docs/limitations/benchmarks.md).
+
+**Two machines, indicative, not a live measurement.** This is not a speed claim for other machines. The API does not save to disk, so no disk write is in these numbers.
 
 ## The order I built it
 
