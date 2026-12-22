@@ -187,9 +187,10 @@ public class SwapRiskTests
         return swap.Value(Curve.Build(bumped, gapFill).Curve!).Value!.Value - before;
     }
 
-    // The bucketed bumps and the parallel bump differ only by cross terms (curvature), so the gap
-    // is far below a dollar on 10 million for a 1 basis point bump. The 5 dollar tolerance is loose
-    // on purpose: it still catches a missing or double counted bucket (each is worth hundreds or more).
+    // The bucketed bumps and the parallel bump differ only by cross terms (curvature). On 10 million
+    // for a 1 basis point bump that gap reaches about 3 dollars, so the tolerance is 5. That is too loose
+    // to notice a missing early bucket on its own (the 1 and 2 year buckets are worth about 1 to 2 dollars),
+    // so the number of buckets is checked too, and the worked example below checks each bucket by value.
     [TestCase(GapFill.LogLinear)]
     [TestCase(GapFill.Linear)]
     public void Bucketed_DV01_sums_to_the_parallel_DV01(GapFill gapFill)
@@ -197,9 +198,11 @@ public class SwapRiskTests
         foreach (var years in new[] { 1, 2, 3, 4, 5 })
         {
             var swap = new Swap(years, 0.0392, 10_000_000);
-            var bucketed = swap.RiskByQuote(FourQuotes, gapFill).Risks!.Sum(r => r.ValueChange);
+            var risks = swap.RiskByQuote(FourQuotes, gapFill).Risks!;
+            var bucketed = risks.Sum(r => r.ValueChange);
             var parallel = ParallelChange(swap, FourQuotes, gapFill);
 
+            Assert.That(risks, Has.Count.EqualTo(FourQuotes.Length), $"{years}-year swap has one bucket per quote");
             Assert.That(bucketed, Is.EqualTo(parallel).Within(5), $"{years}-year swap");
             Assert.That(parallel, Is.Not.EqualTo(0).Within(1), $"{years}-year swap should have real risk");
         }
@@ -211,9 +214,10 @@ public class SwapRiskTests
         SwapQuote[] quotes = [.. SampleQuotes.Gbp];
         var swap = new Swap(8, 0.04, 10_000_000);
 
-        var bucketed = swap.RiskByQuote(quotes).Risks!.Sum(r => r.ValueChange);
+        var risks = swap.RiskByQuote(quotes).Risks!;
 
-        Assert.That(bucketed, Is.EqualTo(ParallelChange(swap, quotes, GapFill.LogLinear)).Within(5));
+        Assert.That(risks, Has.Count.EqualTo(quotes.Length));
+        Assert.That(risks.Sum(r => r.ValueChange), Is.EqualTo(ParallelChange(swap, quotes, GapFill.LogLinear)).Within(5));
     }
 
     // Worked by hand in docs/curve-maths/swap-value-and-dv01.md ("Worked example, checked by a test").
