@@ -77,25 +77,36 @@ Python has no unit tests. The script's own checks are the test, and CI does not 
 
 ## Benchmarks
 
-Risk by quote bumps each quote and rebuilds the curve. Each bump is independent, so it can run in parallel. The same `--bench` run also times the live path.
+Risk by quote bumps each quote and rebuilds the curve. Each bump is independent, so it can run in parallel. The same `--bench` run also times the live path. All quotes are synthetic.
 
-One run, one Windows 11 machine (x64, Intel i7, 28 logical cores, .NET 10.0.16, Release build), 21 Dec 2026. Each cell is the middle of 5 round medians, with the range in brackets. All quotes are synthetic.
+Two machines, shown side by side and never averaged. Each cell is the middle of the runs, with the range in brackets.
 
-| Quotes | Single thread | Parallel | Result |
-|---|---|---|---|
-| 5 | 84 µs (84 to 85) | 37 µs (36 to 38) | Parallel about 2.3x faster |
-| 51 | 84 µs (84 to 85) | 32 µs (31 to 36) | Parallel about 2.6x faster |
+| | Mac | Windows |
+|---|---|---|
+| Machine | Apple M2, 8 cores, Arm64, macOS, .NET 10.0.14 | Intel i7, 28 logical cores, x64, Windows 11, .NET 10.0.16 |
+| Runs | 3 runs, 22 Dec 2026 | 4 runs, 22 Dec 2026 (live path: 9 more runs on 21 Dec) |
 
-| Live path | Result (spread across 9 runs) |
-|---|---|
-| Quote to new snapshot | about 14 to 20 µs (one run at 34 µs) |
-| Snapshot reads, 4 readers, writer busy | about 8 to 10 billion per second (the pointer read only) |
-| What-if curve and value, 5 quotes / 51 quotes | about 6.5 µs / 1.6 µs |
-| Quotes per second one worker sustains | about 30,000 to 70,000 |
+**Risk by quote, one thread against `Parallel.For`**
 
-**Headroom of about 30 to 70 times** against a synthetic load of 1,000 quotes per second. I chose that load as a round number. It is not measured from a feed, and it is counted as all landing on one worker.
+| Quotes | Mac single | Mac parallel | Windows single | Windows parallel |
+|---|---|---|---|---|
+| 5 | 49 µs (48 to 49) | 52 µs (51 to 53), no faster than single | 88 µs (88 to 89) | 25 to 61 µs, too noisy to name a winner |
+| 51 | 93 µs (92 to 93) | 45 µs (44 to 46), about 2.0 to 2.1x faster | 84 µs (83 to 89) | 31 µs (30 to 32), about 2.6 to 2.9x faster |
 
-**One machine, indicative, not a live measurement.** This is not a speed claim for other machines. More in [benchmark limits](docs/limitations/benchmarks.md).
+Parallel pays off on the larger curve on both machines. On the small curve it is a tie on the Mac and not reliable on Windows. The Windows 5-quote single-thread sweep is about twice the Mac's for the same work. The cause is not found, and it does not affect the live path figures below.
+
+**Live path, one currency, one worker**
+
+| | Mac | Windows |
+|---|---|---|
+| Quote to new snapshot | about 13 to 16 µs | about 14 to 20 µs (one run at 34 µs) |
+| What-if curve and value, 5 quotes / 51 quotes | about 7.6 µs / 1.7 µs | about 6.5 µs / 1.6 µs |
+| Quotes per second one worker sustains | about 64,000 to 78,000 | about 30,000 to 71,000 |
+| Snapshot reads, 4 readers, writer busy | about 6 billion per second (the pointer read only) | about 8 to 10 billion per second (the pointer read only) |
+
+**Headroom of about 50 to 80 times on the Mac and about 30 to 70 times on Windows** against a synthetic load of 1,000 quotes per second. I chose that load as a round number. It is not measured from a feed, and it is counted as all landing on one worker. So no case for more workers at this load. More in [benchmark limits](docs/limitations/benchmarks.md).
+
+**Two machines, indicative, not a live measurement.** This is not a speed claim for other machines.
 
 ## The order I built it
 
