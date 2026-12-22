@@ -43,8 +43,8 @@ Use the curve from the [bootstrapping](bootstrapping.md) worked example: quotes 
     fixed side    = 0.039 × (0.970874 + 0.933352 + 0.888299) = 0.039 × 2.792525 = 0.108908
     value         = $10m × (0.111701 - 0.108908)      = +$27,925
 
-**3-year DV01** (derivative of the value with respect to the 3-year quote). A 1 basis point rise in the 3-year quote lowers factor 3 by about (factors 1 to 2 summed + factor 3) ÷ (1 + 0.04) × 0.0001 = (1.904226 + 0.888299) ÷ 1.04 × 0.0001 = 0.000268502. The value moves by -(1 + 0.039) of that factor change, so 1.039 × 0.000268502 × $10m = +$2,789.6.
+**3-year DV01** (the value change when the 3-year quote rises 1 basis point, from 4% to 4.01%, with the curve rebuilt). Factors 1 and 2 do not move. Factor 3 falls by (factors 1 to 2 summed + factor 3) ÷ (1 + 0.0401) × 0.0001 = (1.904226 + 0.888299) ÷ 1.0401 × 0.0001 = 0.000268486. The value moves by 1.039 times that factor change (the floating side rises by the full change and the fixed side falls by 3.9% of it), so 1.039 × 0.000268486 × $10m = +$2,789.57.
 
-The 1-year and 2-year quotes each cost a little (-$0.88 and -$1.77), because a higher early factor sum raises the fixed side. The three add up to the parallel DV01 within cross terms.
+The 1-year and 2-year quotes each cost the payer a little (-$0.88 and -$1.77). A higher early quote lowers the early factors, and that alone helps the payer, because the fixed side falls. But the curve is rebuilt so that the 3-year quote stays the same, which raises factor 3 slightly. A higher factor 3 cuts the floating side (1 - factor 3) by slightly more than the fixed side fell, so the net is a small loss. The three bucket values add up to the parallel DV01 within cross terms.
 
 Tests: `Worked_example_3_year_swap_on_the_bootstrapping_curve` in `SwapRiskTests`. The sum check is `Bucketed_DV01_sums_to_the_parallel_DV01`.
