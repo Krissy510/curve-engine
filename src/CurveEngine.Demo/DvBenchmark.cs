@@ -14,10 +14,11 @@ public static class DvBenchmark
     public const int DefaultWarmUps = 300;
 
     /// <summary>
-    /// The JIT first compiles quickly, then recompiles hot code after a delay of about 100 ms.
+    /// The JIT first compiles quickly, then recompiles hot code later, and that can take seconds, not milliseconds.
     /// A warm-up that is only a count of runs can end before that, so it also lasts at least this long.
+    /// On one Windows machine, 0.5 s left the 5-quote sweep at about twice its settled time and 3 s did not.
     /// </summary>
-    public static readonly TimeSpan MinimumWarmUp = TimeSpan.FromMilliseconds(500);
+    public static readonly TimeSpan MinimumWarmUp = TimeSpan.FromSeconds(5);
     public const int DefaultRepeats = 1000;
 
     /// <summary>One round. <c>Samples</c> are every timed run, sorted, so rounds can be pooled.</summary>
