@@ -49,6 +49,47 @@ public class CurveErrorTests
         AssertError(CurveErrorKind.InvalidFactor, [.. quotes]);
     }
 
+    [TestCase(0.9999999)]
+    [TestCase(-0.9999999)]
+    [TestCase(-0.005)] // a small negative rate is a normal market quote
+    [TestCase(0.0)]
+    public void Rates_just_inside_the_bounds_are_accepted(double rate) =>
+        Assert.That(Curve.Build([new(1, rate)]).Error, Is.Null);
+
+    [Test]
+    public void Rates_are_fractions_so_a_percent_typed_as_a_whole_number_is_named_in_the_message()
+    {
+        var result = Curve.Build([new(1, 0.03), new(2, 37.0)]);
+
+        // 37 is not in the fixed guidance text ("so 3% is 0.03"), so it can only come from the offending rate.
+        Assert.That(result.Error?.Message, Does.Contain("2-year").And.Contain("37"));
+    }
+
+    [Test]
+    public void Invalid_year_message_names_the_year()
+    {
+        var result = Curve.Build([new(1, 0.03), new(-7, 0.03)]);
+
+        Assert.That(result.Error?.Message, Does.Contain("-7"));
+    }
+
+    [Test]
+    public void Duplicate_year_message_names_the_year()
+    {
+        var result = Curve.Build([new(1, 0.03), new(4, 0.03), new(4, 0.03)]);
+
+        Assert.That(result.Error?.Message, Does.Contain("4"));
+    }
+
+    [Test]
+    public void Quotes_in_any_order_build_the_same_as_sorted()
+    {
+        var sorted = Curve.Build([new(1, 0.04), new(2, 0.039), new(3, 0.0385)]).Curve!;
+        var shuffled = Curve.Build([new(3, 0.0385), new(1, 0.04), new(2, 0.039)]).Curve!;
+
+        Assert.That(shuffled.FactorAt(3), Is.EqualTo(sorted.FactorAt(3)));
+    }
+
     [Test]
     public void Invalid_factor_names_the_quote_years_involved()
     {

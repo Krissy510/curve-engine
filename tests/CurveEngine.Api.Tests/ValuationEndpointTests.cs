@@ -156,6 +156,49 @@ public class ValuationEndpointTests
             """{ "quotes": [ {"years":1,"rate":-0.5}, {"years":2,"rate":0.5} ], "swap": {"years":2,"fixedRate":0.04,"amount":1000000} }""",
             "curve", "InvalidFactor");
 
+    // The limit check only stops absurd numbers. A rate that is a fraction in the wrong place is the library's call, so 422.
+    [TestCase("3.0")]
+    [TestCase("1.0")]
+    [TestCase("-1.0")]
+    [TestCase("1000")]
+    public async Task A_quote_rate_outside_minus_1_to_1_is_422_curve_InvalidRate_with_a_message(string rate)
+    {
+        var json = $$"""{ "quotes": [ {"years":1,"rate":0.04}, {"years":2,"rate":{{rate}}} ], "swap": {"years":2,"fixedRate":0.04,"amount":1000000} }""";
+        var response = await ApiFixture.PostJson(json);
+        var error = (await ApiFixture.Json(response)).GetProperty("errors")[0];
+
+        Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.UnprocessableEntity));
+        Assert.That(error.GetProperty("source").GetString(), Is.EqualTo("curve"));
+        Assert.That(error.GetProperty("kind").GetString(), Is.EqualTo("InvalidRate"));
+        Assert.That(error.GetProperty("message").GetString(), Is.Not.Empty);
+    }
+
+    [Test]
+    public async Task Negative_rates_that_are_valid_are_accepted()
+    {
+        var response = await ApiFixture.PostJson(
+            """{ "quotes": [ {"years":1,"rate":-0.005}, {"years":2,"rate":-0.004} ], "swap": {"years":2,"fixedRate":-0.004,"amount":1000000} }""");
+
+        Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+    }
+
+    [Test]
+    public async Task A_bad_request_does_not_change_the_answer_to_the_next_good_one()
+    {
+        var first = await ApiFixture.PostJson(ApiFixture.WorkedRequest());
+        var bad = await ApiFixture.PostJson("""{ "quotes": [ {"years":1,"rate":3} ], "swap": {"years":1,"fixedRate":0.04,"amount":1} }""");
+        var second = await ApiFixture.PostJson(ApiFixture.WorkedRequest());
+
+        // Check the statuses first, so two matching error bodies cannot pass as a successful recovery.
+        Assert.Multiple(() =>
+        {
+            Assert.That(first.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+            Assert.That(bad.StatusCode, Is.EqualTo(HttpStatusCode.UnprocessableEntity));
+            Assert.That(second.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+        });
+        Assert.That(await second.Content.ReadAsStringAsync(), Is.EqualTo(await first.Content.ReadAsStringAsync()));
+    }
+
     [Test]
     public async Task A_fixed_rate_in_percent_is_422_swap_InvalidRate() =>
         await AssertRuleError(

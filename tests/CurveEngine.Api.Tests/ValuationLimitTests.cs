@@ -26,6 +26,17 @@ public class ValuationLimitTests
     [TestCase("""{ "quotes": [ {"years":1,"rate":0.04} ], "swap": {"years":52,"fixedRate":0.04,"amount":1} }""")]
     [TestCase("""{ "quotes": [ {"years":1,"rate":0.04} ], "swap": {"years":1,"fixedRate":0.04,"amount":1e16} }""")]
     [TestCase("""{ "quotes": [ {"years":1,"rate":0.04} ], "swap": {"years":1,"fixedRate":0.04,"amount":1}, "gapFill": "cubic" }""")]
+    // Negative or fractional years, and rates just past the wire bound.
+    [TestCase("""{ "quotes": [ {"years":-1,"rate":0.04} ], "swap": {"years":1,"fixedRate":0.04,"amount":1} }""")]
+    [TestCase("""{ "quotes": [ {"years":1.5,"rate":0.04} ], "swap": {"years":1,"fixedRate":0.04,"amount":1} }""")]
+    [TestCase("""{ "quotes": [ {"years":1,"rate":0.04} ], "swap": {"years":-1,"fixedRate":0.04,"amount":1} }""")]
+    [TestCase("""{ "quotes": [ {"years":1,"rate":0.04} ], "swap": {"years":1.5,"fixedRate":0.04,"amount":1} }""")]
+    [TestCase("""{ "quotes": [ {"years":1,"rate":1000.5} ], "swap": {"years":1,"fixedRate":0.04,"amount":1} }""")]
+    [TestCase("""{ "quotes": [ {"years":1,"rate":-1000.5} ], "swap": {"years":1,"fixedRate":0.04,"amount":1} }""")]
+    [TestCase("""{ "quotes": [ {"years":1,"rate":0.04} ], "swap": {"years":1,"fixedRate":1e999,"amount":1} }""")]
+    [TestCase("""{ "quotes": [ {"years":1,"rate":0.04} ], "swap": {"years":1,"fixedRate":0.04,"amount":-1e16} }""")]
+    [TestCase("""{ "quotes": [ {"years":1,"rate":"NaN"} ], "swap": {"years":1,"fixedRate":0.04,"amount":1} }""")]
+    [TestCase("""{ "quotes": [ {"years":1,"rate":0.04} ], "swap": {"years":1,"fixedRate":"Infinity","amount":1} }""")]
     // A missing number must be a 400, never a silent 0.
     [TestCase("""{ "quotes": [ {"years":1} ], "swap": {"years":1,"fixedRate":0.04,"amount":1} }""")]
     [TestCase("""{ "quotes": [ {"rate":0.04} ], "swap": {"years":1,"fixedRate":0.04,"amount":1} }""")]
