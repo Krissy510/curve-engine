@@ -39,11 +39,16 @@ public static class WiderBenchmark
             }
             var latency = DvBenchmark.MeasureRounds(OneQuote, warmUps, repeats, minimumWarmUp, rounds);
             var medians = latency.Select(t => t.MedianMicroseconds).ToArray();
-            Line(output, culture, "Quote to new snapshot (median per quote)", medians, "us");
+            Line(output, culture, "Quote to new snapshot, publish and wait for the ack (median per quote)", medians, "us");
+
+            // The tail, from every timed quote in every round pooled. One quote is in flight at a time, so no queue builds here.
+            var pooled = latency.SelectMany(t => t.Samples).Order().ToArray();
+            output.WriteLine(string.Create(culture,
+                $"Quote to new snapshot, all rounds pooled ({pooled.Length:#,0} quotes): 99th percentile {DvBenchmark.Percentile(pooled, 99):0.0} us, max {pooled[^1]:0.0} us"));
 
             // Reads per second while a writer keeps the worker busy.
             var reads = Enumerable.Range(0, rounds).Select(_ => ReadsPerSecond(live)).ToArray();
-            Line(output, culture, $"Snapshot reads per second ({Readers} readers, writer busy)", reads, "reads/s");
+            Line(output, culture, $"Snapshot pointer reads per second ({Readers} readers, writer busy, no work done with the snapshot)", reads, "reads/s");
 
             // Building a what-if curve (no risk), 5 and 51 quotes.
             foreach (var (name, quotes) in new[] { ("5", DvSweep.SmallQuotes), ("51", DvSweep.LargeQuotes) })
@@ -58,7 +63,7 @@ public static class WiderBenchmark
             var perSecond = medians.Select(m => 1_000_000 / m).ToArray();
             Line(output, culture, "Quotes per second one worker sustains (one snapshot per quote, no batching)", perSecond, "quotes/s");
             output.WriteLine(string.Create(culture,
-                $"Headroom: {Middle(perSecond) / SyntheticLoadQuotesPerSecond:0}x against a synthetic load of {SyntheticLoadQuotesPerSecond:0} quotes/s (range {perSecond.Min() / SyntheticLoadQuotesPerSecond:0}x to {perSecond.Max() / SyntheticLoadQuotesPerSecond:0}x across rounds)."));
+                $"Headroom: {Middle(perSecond) / SyntheticLoadQuotesPerSecond:0}x in the middle round, at least {perSecond.Min() / SyntheticLoadQuotesPerSecond:0}x in the worst round, against a synthetic load of {SyntheticLoadQuotesPerSecond:0} quotes/s (best round {perSecond.Max() / SyntheticLoadQuotesPerSecond:0}x)."));
             output.WriteLine("The load is a round number I chose to compare against. It is not measured from a feed.");
         }
         finally

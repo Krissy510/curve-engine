@@ -1,31 +1,43 @@
 # Benchmarks
 
-`dotnet run -c Release --project src/CurveEngine.Demo -- --bench` times the risk sweep (one thread against `Parallel.For`) and the live path: quote to new snapshot, snapshot reads while a writer is busy, building a what-if curve, and the quotes per second one worker sustains.
+`dotnet run -c Release --project src/CurveEngine.Demo -- --bench` times the risk sweep (one thread against `Parallel.For`) and the live path: quote to new snapshot, building a what-if curve, snapshot reads while a writer is busy, and the quotes per second one worker sustains.
 
 The numbers come from two machines, shown side by side in the [README](../../README.md#benchmarks) and never averaged:
 
-- **Mac:** Apple M2, 8 cores, Arm64, .NET 10.0.14. 3 runs on 22 Dec 2026, plugged in, nothing else heavy running.
-- **Windows:** Intel i7, 28 logical cores, x64, Windows 11, .NET 10.0.16. 4 runs on 22 Dec 2026 for the risk sweep, and 9 more runs on 21 Dec for the live path. A laptop with the usual background software running, on mains power and the High performance plan.
+- **Mac:** Apple M2, 8 cores (4 performance, 4 efficiency), Arm64, .NET 10.0.14. 3 runs, plugged in, nothing else heavy running.
+- **Windows:** Intel i7, 28 logical cores, x64, Windows 11, .NET 10.0.16. 6 runs, on mains power and the High performance plan, with the usual background software running.
 
-They are indicative only, not a live measurement of the running service, and all quotes are synthetic. Parallel timings vary from run to run, so a winner is named only when the round ranges do not overlap.
+They are indicative only, not a live measurement of the running service, and all quotes are synthetic. A winner is named only when the round ranges do not overlap.
+
+## Warm-up
+
+Each case warms up for at least 5 seconds before timing. The first version used 0.5 seconds, and that was too short. On the Windows machine it left the 5-quote single-thread sweep at about 85 to 88 microseconds. A 3 second warm-up settled it at about 39, with no runtime settings changed. The earlier explanation, that the two sweeps cost the same by coincidence, was wrong: it was just under-warming. On the Mac the longer warm-up changed almost nothing.
+
+A sweep is one baseline build plus one build per quote. At 5 quotes that is 6 builds, about 6.5 microseconds each on Windows and 7.6 on the Mac, which gives the measured 40 and 47 microseconds. At 51 quotes it is 52 faster builds, about 1.6 microseconds each, which gives about 85 on Windows and 88 on the Mac, close to the 86 and 93 measured. The 5-quote curve has gaps to fill, so each build costs more.
 
 ## What the live path numbers mean
 
-- **Quote to new snapshot:** one quote published and waited for, one at a time. About 13 to 16 microseconds on the Mac and 14 to 20 on Windows. One Windows run in nine was about 34 microseconds, so treat the figure as a range.
-- **Snapshot reads:** 4 reader threads taking the latest snapshot in a tight loop while another thread keeps the worker busy. Billions of reads per second in total. This is only the pointer read, with nothing done with the snapshot, so it shows readers are not blocked by the writer. It is not a request rate, and it is not comparable between machines.
-- **What-if curve:** build the curve and value one swap, no risk. About 7.6 microseconds at 5 quotes and 1.7 at 51 on the Mac, and 6.5 and 1.6 on Windows. The 5-quote curve is slower because its years have gaps that gap filling must search. The 51-quote curve has none.
+- **Quote to new snapshot:** one quote published and waited for, one at a time, so it is an ack round trip. It includes the queue write, the worker waking, the curve build and the hand-back to the caller. It is not the worker's own service time. Mac about 13 microseconds. Windows 9 to 15, and it differs between runs (about 9 to 10 in some, 14 to 15 in others). The cause is not found.
+- **Tail:** on Windows the 99th percentile was 24 to 34 microseconds and the slowest quote 91 to 135 microseconds (3 runs, every timed quote pooled). The Mac tail was not recorded, and its single rounds reached about 19 microseconds.
+- **What-if curve:** build the curve and value one swap, no risk. About 7.6 microseconds at 5 quotes and 1.7 at 51 on the Mac, and 6.5 and 1.6 on Windows.
 - **Quotes per second one worker sustains:** one second divided by the quote-to-snapshot time (one snapshot per quote, no batching). Quotes queued in a burst are applied in batches with one curve build per batch. That is faster, depends on the quotes, and is not measured.
+- **Snapshot pointer reads:** 4 reader threads taking the latest snapshot in a tight loop while another thread keeps the worker busy. About 6 billion per second in total on the Mac and 10 billion on Windows. This is only a field load, with nothing done with the snapshot. It shows readers are not blocked by the writer. It is not a request rate, and it is not comparable between machines.
 
 ## Headroom
 
-**About 50 to 80 times on the Mac and 30 to 70 times on Windows** against a synthetic load of 1,000 quotes per second.
+**At least about 50 times** a synthetic load of 1,000 quotes per second. The worst single round was 53 times on the Mac and 66 times on Windows. The middle was 77 times on the Mac and 67 to 112 times on Windows.
 
-The 1,000 is a round number I chose to compare against. It is not measured from a feed. It is treated as all landing on one worker, which is the harder case, because the book is partitioned by currency and each currency has its own worker. Four currencies would split it. At this headroom, adding more workers is not needed for this load. A worker would need to sustain about 30,000 to 80,000 quotes per second to be the limit, and that is where the question would come back.
+The 1,000 is a round number I chose to compare against. It is not measured from a feed. It is treated as all landing on one worker, which is the harder case, because the book is partitioned by currency and each currency has its own worker. Four currencies would split it.
+
+This is a latency figure with one quote in flight. No queue builds, so it says nothing about queue depth or about bursts. It supports one claim only: at this load there is no case for more workers. A worker would need about 50,000 quotes per second or more before it became the limit, and that is where the question would come back.
 
 ## Limits
 
 - Two machines and a few runs each. Not a claim for other machines.
-- Neither machine was an isolated lab machine. The Mac load average was 2 to 4 during the runs, and one Windows run in nine at 34 microseconds shows it was not perfectly quiet.
-- On the 5-quote curve, `Parallel.For` is no faster than one thread on the Mac, and its Windows timings vary from 25 to 61 microseconds between runs, so no winner is named there. On the 51-quote curve it is about 2.0 to 2.1 times faster on the Mac and 2.6 to 2.9 times on Windows.
-- The Windows 5-quote single-thread sweep takes about 88 microseconds. The Mac takes about 49 for the same work. Six curve builds at the measured build time would give about 40 to 46 microseconds, which fits the Mac and not Windows. The cause is not found. It was steady across runs, so it is not random background noise. It does not change the live path figures or the headroom.
+- Neither machine was an isolated lab machine. The Mac load average was 1.5 to 4 during the runs.
+- The headroom is closed loop and uses the middle or the worst round. There is no run at a fixed arrival rate with a queue, and no 4-currency run.
+- The Mac tail for quote to snapshot was not recorded. On the 51-quote sweep the Mac 95th percentile was 240 to 290 microseconds against a 92 microsecond median. That is probably garbage collection, and it was not checked.
+- Parallel wins at 51 quotes on both machines. At 5 quotes it wins on Windows (about 1.5 to 1.8 times) and not on the Mac. The Mac has 4 efficiency cores, which may explain it. That was not tested. This is the risk sweep, off the single writer, so it is not an argument for more workers.
+- The live curve is only timed with 5 quotes.
+- The API does not save to disk, so no disk write is in these numbers. The Demo with `--snapshot` flushes to disk on every swap, and that would cost much more than a curve build. It is not timed.
 - The server is not timed. HTTP, JSON and the network are not in these numbers.

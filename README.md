@@ -79,34 +79,34 @@ Python has no unit tests. The script's own checks are the test, and CI does not 
 
 Risk by quote bumps each quote and rebuilds the curve. Each bump is independent, so it can run in parallel. The same `--bench` run also times the live path. All quotes are synthetic.
 
-Two machines, shown side by side and never averaged. Each cell is the middle of the runs, with the range in brackets.
+Two machines, shown side by side and never averaged. Each run warms up for 5 seconds, then times 5 rounds. Cells are the middle of the runs, with the range of the runs in brackets.
 
 | | Mac | Windows |
 |---|---|---|
-| Machine | Apple M2, 8 cores, Arm64, macOS, .NET 10.0.14 | Intel i7, 28 logical cores, x64, Windows 11, .NET 10.0.16 |
-| Runs | 3 runs, 22 Dec 2026 | 4 runs, 22 Dec 2026 (live path: 9 more runs on 21 Dec) |
+| Machine | Apple M2, 8 cores (4 performance, 4 efficiency), Arm64, .NET 10.0.14 | Intel i7, 28 logical cores, x64, Windows 11, .NET 10.0.16 |
+| Runs | 3 runs | 6 runs |
 
-**Risk by quote, one thread against `Parallel.For`**
+**Risk by quote, one thread against `Parallel.For`.** This is the risk sweep, not the single writer.
 
 | Quotes | Mac single | Mac parallel | Windows single | Windows parallel |
 |---|---|---|---|---|
-| 5 | 49 µs (48 to 49) | 52 µs (51 to 53), no faster than single | 88 µs (88 to 89) | 25 to 61 µs, too noisy to name a winner |
-| 51 | 93 µs (92 to 93) | 45 µs (44 to 46), about 2.0 to 2.1x faster | 84 µs (83 to 89) | 31 µs (30 to 32), about 2.6 to 2.9x faster |
-
-Parallel pays off on the larger curve on both machines. On the small curve it is a tie on the Mac and not reliable on Windows. The Windows 5-quote single-thread sweep is about twice the Mac's for the same work. The cause is not found, and it does not affect the live path figures below.
+| 5 | 48 µs (47 to 48) | 51 µs (50 to 51), no faster than single | 40 µs (39 to 42) | 25 µs (23 to 26), about 1.5 to 1.8x faster |
+| 51 | 93 µs (92 to 93) | 46 µs (46), about 2.0x faster | 86 µs (83 to 90) | 33 µs (31 to 36), about 2.4 to 2.7x faster |
 
 **Live path, one currency, one worker**
 
 | | Mac | Windows |
 |---|---|---|
-| Quote to new snapshot | about 13 to 16 µs | about 14 to 20 µs (one run at 34 µs) |
-| What-if curve and value, 5 quotes / 51 quotes | about 7.6 µs / 1.7 µs | about 6.5 µs / 1.6 µs |
-| Quotes per second one worker sustains | about 64,000 to 78,000 | about 30,000 to 71,000 |
-| Snapshot reads, 4 readers, writer busy | about 6 billion per second (the pointer read only) | about 8 to 10 billion per second (the pointer read only) |
+| Quote to new snapshot, publish and wait for the ack (median) | 13 µs (12.7 to 13.0), single rounds up to 19 µs | 9 to 15 µs, it differs between runs |
+| 99th percentile and slowest quote | not recorded | 24 to 34 µs and 91 to 135 µs (3 runs) |
+| What-if curve and value, 5 quotes / 51 quotes | 7.6 µs / 1.7 µs | 6.5 µs / 1.6 µs |
+| Quotes per second one worker sustains (middle round) | about 77,000 to 79,000 | about 67,000 to 112,000 |
 
-**Headroom of about 50 to 80 times on the Mac and about 30 to 70 times on Windows** against a synthetic load of 1,000 quotes per second. I chose that load as a round number. It is not measured from a feed, and it is counted as all landing on one worker. So no case for more workers at this load. More in [benchmark limits](docs/limitations/benchmarks.md).
+**Headroom: at least about 50 times** against a synthetic load of 1,000 quotes per second. That is the worst round on the Mac (53x). The middle is 77x on the Mac and 67x to 112x on Windows. I chose the 1,000 as a round number. It is not measured from a feed, and it is counted as all landing on one worker.
 
-**Two machines, indicative, not a live measurement.** This is not a speed claim for other machines.
+This is a latency figure with one quote in flight, so no queue builds. It is not a queueing test. So: no case for more workers at this load, and a worker would need about 50,000 quotes per second or more before it became the limit. More in [benchmark limits](docs/limitations/benchmarks.md).
+
+**Two machines, indicative, not a live measurement.** This is not a speed claim for other machines. The API does not save to disk, so no disk write is in these numbers.
 
 ## The order I built it
 
