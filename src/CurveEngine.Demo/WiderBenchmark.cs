@@ -105,12 +105,19 @@ public static class WiderBenchmark
     private static double ReadsPerSecond(LiveCurve live)
     {
         using var stop = new CancellationTokenSource();
+        var writerStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var writer = Task.Run(async () =>
         {
             var tick = 0;
             while (!stop.IsCancellationRequested)
+            {
                 await live.Publish(NextQuote(ref tick));
+                writerStarted.TrySetResult();
+            }
         });
+
+        // The clock starts only after the writer has published a quote, so the window is not spent waiting for it to begin.
+        writerStarted.Task.GetAwaiter().GetResult();
 
         var counts = new long[Readers];
         var start = Stopwatch.GetTimestamp();
