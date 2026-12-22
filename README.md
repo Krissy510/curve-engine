@@ -22,7 +22,11 @@ More in [Curve maths](docs/curve-maths/README.md).
 
 ## Tech stack
 
-C# / .NET 10, ASP.NET Core, NUnit, React, TypeScript, Vite, Vitest, Python (matplotlib), Docker, Terraform, GitHub Actions.
+- **Backend:** C# / .NET 10, ASP.NET Core
+- **Frontend:** React, TypeScript, Vite
+- **Testing:** NUnit, Vitest
+- **Charts:** Python (matplotlib)
+- **Infra and CI:** Docker, Terraform, GitHub Actions
 
 ## How it works
 
