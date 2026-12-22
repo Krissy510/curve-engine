@@ -185,11 +185,18 @@ public class ValuationEndpointTests
     [Test]
     public async Task A_bad_request_does_not_change_the_answer_to_the_next_good_one()
     {
-        var before = await (await ApiFixture.PostJson(ApiFixture.WorkedRequest())).Content.ReadAsStringAsync();
-        await ApiFixture.PostJson("""{ "quotes": [ {"years":1,"rate":3} ], "swap": {"years":1,"fixedRate":0.04,"amount":1} }""");
-        var after = await (await ApiFixture.PostJson(ApiFixture.WorkedRequest())).Content.ReadAsStringAsync();
+        var first = await ApiFixture.PostJson(ApiFixture.WorkedRequest());
+        var bad = await ApiFixture.PostJson("""{ "quotes": [ {"years":1,"rate":3} ], "swap": {"years":1,"fixedRate":0.04,"amount":1} }""");
+        var second = await ApiFixture.PostJson(ApiFixture.WorkedRequest());
 
-        Assert.That(after, Is.EqualTo(before));
+        // Check the statuses first, so two matching error bodies cannot pass as a successful recovery.
+        Assert.Multiple(() =>
+        {
+            Assert.That(first.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+            Assert.That(bad.StatusCode, Is.EqualTo(HttpStatusCode.UnprocessableEntity));
+            Assert.That(second.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+        });
+        Assert.That(await second.Content.ReadAsStringAsync(), Is.EqualTo(await first.Content.ReadAsStringAsync()));
     }
 
     [Test]

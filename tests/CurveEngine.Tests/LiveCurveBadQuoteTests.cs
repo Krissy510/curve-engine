@@ -126,7 +126,7 @@ public class LiveCurveBadQuoteTests
     public void A_batch_that_gives_a_non_positive_factor_is_rejected()
     {
         // Year 1 at -50% gives a factor of 2. A 50% year-2 quote then needs a factor of exactly 0.
-        var start = LiveCurve.Start([new(1, 0.03)]).Live!.GetSnapshot();
+        var start = Snapshot([new(1, 0.03)]);
 
         var result = BatchUpdate.Apply(start, [new SwapQuote(1, -0.5), new SwapQuote(2, 0.5)], GapFill.LogLinear);
 
@@ -150,5 +150,8 @@ public class LiveCurveBadQuoteTests
         });
     }
 
-    private static CurveSnapshot Build() => LiveCurve.Start(Start).Live!.GetSnapshot();
+    // Built directly, so no live worker is started that these synchronous tests could not stop.
+    private static CurveSnapshot Build() => Snapshot(Start);
+
+    private static CurveSnapshot Snapshot(SwapQuote[] quotes) => new(Curve.Build(quotes).Curve!, quotes, 1);
 }
