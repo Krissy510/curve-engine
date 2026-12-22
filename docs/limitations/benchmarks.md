@@ -20,12 +20,12 @@ A sweep is one baseline build plus one build per quote. At 5 quotes that is 6 bu
 - **Quote to new snapshot:** one quote published and waited for, one at a time, so it is an ack round trip. It includes the queue write, the worker waking, the curve build and the hand-back to the caller. It is not the worker's own service time. Mac about 13 microseconds. Windows 9 to 15, and it differs between runs (about 9 to 10 in some, 14 to 15 in others). The cause is not found.
 - **Tail:** on Windows the 99th percentile was 24 to 38 microseconds and the slowest quote 91 to 135 microseconds (6 runs, every timed quote pooled). On the Mac it was 21 to 26 microseconds and 76 to 93 microseconds (3 runs), and its single rounds reached about 19 microseconds.
 - **What-if curve:** build the curve and value one swap, no risk. About 7.6 microseconds at 5 quotes and 1.7 at 51 on the Mac, and 6.5 and 1.6 on Windows.
-- **Quotes completed per second:** the quotes completed in a round divided by the time the round took, one at a time and one snapshot per quote. Slow quotes count, so this is one over the mean latency, not the median. About 62,000 to 66,000 on the Mac and 62,000 to 65,000 on Windows (3 runs each). Quotes queued in a burst are applied in batches with one curve build per batch. That is faster, depends on the quotes, and is not measured.
+- **Quotes completed per second:** the quotes completed in a round divided by the time the round took, one at a time and one snapshot per quote. Slow quotes count, so this is one over the mean latency, not the median. About 62,000 to 66,000 on the Mac (3 runs) and 62,000 to 102,000 on Windows (4 runs, which differ because the quote-to-snapshot time does). Quotes queued in a burst are applied in batches with one curve build per batch. That is faster, depends on the quotes, and is not measured.
 - **Snapshot pointer reads:** 4 reader threads taking the latest snapshot in a tight loop while another thread keeps the worker busy. About 6 billion per second in total on the Mac and 10 billion on Windows. This is only a field load, with nothing done with the snapshot. It shows readers are not blocked by the writer. It is not a request rate, and it is not comparable between machines.
 
 ## Headroom
 
-**At least about 55 times** a synthetic load of 1,000 quotes per second. The worst single round was 55 times on the Mac and 58 times on Windows, both worked out from the mean.
+**At least about 54 times** a synthetic load of 1,000 quotes per second. The worst single round, rounded down, was 54 times on the Mac and 58 times on Windows, both worked out from the mean.
 
 The 1,000 is a round number I chose to compare against. It is not measured from a feed. It is treated as all landing on one worker, which is the harder case, because the book is partitioned by currency and each currency has its own worker. Four currencies would split it.
 

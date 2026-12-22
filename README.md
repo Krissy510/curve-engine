@@ -100,9 +100,9 @@ Two machines, shown side by side and never averaged. Each run warms up for 5 sec
 | Quote to new snapshot, publish and wait for the ack (median) | 13 µs (12.7 to 15.7), single rounds up to 19 µs | 9 to 15 µs, it differs between runs |
 | 99th percentile and slowest quote | 21 to 26 µs and 76 to 93 µs (3 runs) | 24 to 38 µs and 91 to 135 µs (6 runs) |
 | What-if curve and value, 5 quotes / 51 quotes | 7.6 µs / 1.7 µs | 6.5 µs / 1.6 µs |
-| Quotes completed per second, one at a time | about 62,000 to 66,000 (3 runs) | about 62,000 to 65,000 (3 runs) |
+| Quotes completed per second, one at a time | about 62,000 to 66,000 (3 runs) | about 62,000 to 102,000 (4 runs, it differs between runs) |
 
-**Headroom: at least about 55 times** against a synthetic load of 1,000 quotes per second. The worst round was 55x on the Mac and 58x on Windows, both worked out from the mean. I chose the 1,000 as a round number. It is not measured from a feed, and it is counted as all landing on one worker.
+**Headroom: at least about 54 times** against a synthetic load of 1,000 quotes per second. The worst round, rounded down, was 54x on the Mac and 58x on Windows, both worked out from the mean. I chose the 1,000 as a round number. It is not measured from a feed, and it is counted as all landing on one worker.
 
 At that load a worker would be busy about 1 to 2% of the time, if one ack round trip is taken as its service time. This is a closed-loop latency measurement with one quote in flight, so no queue builds. It supports one claim only: no case for more workers at this load. It says nothing about where a worker would saturate, or about bursts. More in [benchmark limits](docs/limitations/benchmarks.md).
 

@@ -64,7 +64,7 @@ public static class WiderBenchmark
             var perSecond = latency.Select(t => 1_000_000 / t.Samples.Average()).ToArray();
             Line(output, culture, "Quotes completed per second, one at a time (quotes divided by round time, no batching)", perSecond, "quotes/s");
             output.WriteLine(string.Create(culture,
-                $"Headroom: {Middle(perSecond) / SyntheticLoadQuotesPerSecond:0}x in the middle round, at least {perSecond.Min() / SyntheticLoadQuotesPerSecond:0}x in the worst round, against a synthetic load of {SyntheticLoadQuotesPerSecond:0} quotes/s (best round {perSecond.Max() / SyntheticLoadQuotesPerSecond:0}x)."));
+                $"Headroom: {Middle(perSecond) / SyntheticLoadQuotesPerSecond:0}x in the middle round, at least {Math.Floor(perSecond.Min() / SyntheticLoadQuotesPerSecond):0}x in the worst round (rounded down), against a synthetic load of {SyntheticLoadQuotesPerSecond:0} quotes/s (best round {perSecond.Max() / SyntheticLoadQuotesPerSecond:0}x)."));
             output.WriteLine("The load is a round number I chose to compare against. It is not measured from a feed.");
         }
         finally
