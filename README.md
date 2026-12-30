@@ -57,6 +57,7 @@ flowchart TD
 | Docker | `docker build -t curve-engine .` then `docker run -p 8080:8080 curve-engine` | Page and API on http://localhost:8080. |
 | Chart | `dotnet run --project src/CurveEngine.Export -- chart.json` then `uv run --with matplotlib python/plot_sweep.py chart.json` | Swap value across a sweep of 5-year rates. |
 | Benchmark | `dotnet run -c Release --project src/CurveEngine.Demo -- --bench` | See below. |
+| Load test | `dotnet run -c Release --project src/CurveEngine.Demo -- --load` | Portfolios up to 100,000 swaps. Takes several minutes. See below. |
 
 Terraform for running the container on Cloud Run is in `infra/`. The full steps are in [docs/deploy](docs/deploy/README.md).
 
@@ -112,6 +113,18 @@ Two machines, shown side by side and never averaged. Each run warms up for 5 sec
 At that load a worker would be busy about 1 to 2% of the time, if one ack round trip is taken as its service time. This is a closed-loop latency measurement with one quote in flight, so no queue builds. It supports one claim only: no case for more workers at this load. It says nothing about where a worker would saturate, or about bursts. More in [benchmark limits](docs/limitations/benchmarks.md).
 
 **Two machines, indicative, not a live measurement.** This is not a speed claim for other machines. The API does not save to disk, so no disk write is in these numbers.
+
+### Portfolio load
+
+Value and risk by quote for 100,000 synthetic whole-year swaps, on the Mac above, one run of `--load` on 30 Dec 2026.
+
+| Quotes, swap length | Rebuild, 1 thread | Rebuild, parallel | Reuse, 1 thread | Reuse, parallel |
+|---|---|---|---|---|
+| 5, up to 10 years | 5.8 s | 1.3 s | 9 ms | 3 ms |
+| 51, up to 10 years | 10.6 s | 5.2 s | 70 ms | 28 ms |
+| 51, up to 51 years | 12.1 s | 6.2 s | 159 ms | 63 ms |
+
+Building the curves again for every swap is the slow part. Building them once and reusing them is about 75 to 640 times faster on one thread. More in [benchmarks](docs/limitations/benchmarks.md#portfolio-load-test).
 
 ## The order I built it
 

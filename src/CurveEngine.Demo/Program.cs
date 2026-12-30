@@ -4,9 +4,16 @@ using CurveEngine.Demo;
 // A menu loop over DemoSession. It ends on 6, when the input runs out, or after a failed save.
 // With --snapshot <file>, every adopted curve is saved there, and the next run restores it.
 // --bench prints the single-thread against parallel timings and the live path timings, then exits. Use -c Release.
+// --load times value and risk for synthetic portfolios, then exits. It takes several minutes.
 if (args is ["--bench"])
 {
     DvBenchmark.Run(Console.Out);
+    return 0;
+}
+
+if (args is ["--load"])
+{
+    PortfolioLoad.Run(Console.Out);
     return 0;
 }
 
@@ -23,7 +30,7 @@ if (args is ["--snapshot", var path])
 }
 else if (args.Length != 0)
 {
-    Console.WriteLine("Usage: dotnet run -- [--snapshot <file> | --bench]");
+    Console.WriteLine("Usage: dotnet run -- [--snapshot <file> | --bench | --load]");
     return 1;
 }
 
