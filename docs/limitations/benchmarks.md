@@ -54,7 +54,7 @@ I chose 1 second for a whole portfolio as the point where it is too slow. It is 
 | 1 thread | about 17,000 | about 8,000 to 9,500 |
 | Parallel (8 cores) | about 76,000 | about 16,000 to 19,000 |
 
-- **Slow part:** building curves. It is about 98% or more of the rebuild time, worked out by taking the reuse time away, not profiled.
+- **Slow part:** rebuilding. Valuing the swaps is only about 1% of the rebuild time (worked out by taking the reuse time away, not profiled). The rest is preparing the quotes, allocating memory and building curves, which were not measured separately.
 - **One extra build:** rebuild calls `ValueOnQuotes`, which builds the unmoved curve twice. That is 7 builds per swap at 5 quotes and 53 at 51, where 6 and 52 would do.
 - **5 against 51 quotes** is not a pure size comparison. The 5-quote curve has gaps to fill, so each of its builds costs more.
 - **Reuse** times leave out building the curves once: 0.05 ms for 5 quotes (6 curves) and 0.09 ms for 51 (52 curves).
