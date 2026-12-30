@@ -124,6 +124,8 @@ Value and risk by quote for 100,000 synthetic whole-year swaps, on the Mac above
 | 51, up to 10 years | 10.6 s | 5.2 s | 70 ms | 28 ms |
 | 51, up to 51 years | 12.1 s | 6.2 s | 159 ms | 63 ms |
 
+With curves built once and reused, value and risk for 100,000 swaps took under 0.2 seconds on one thread. Only the load test does this: `RiskByQuote` and `ValueOnQuotes` still rebuild for every swap.
+
 Building the curves again for every swap is the slow part. Building them once and reusing them is about 75 to 640 times faster on one thread. More in [benchmarks](docs/limitations/benchmarks.md#portfolio-load-test).
 
 ## The order I built it
